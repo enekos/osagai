@@ -34,11 +34,9 @@
 		radios[next]?.click();
 	}
 
-	const focusable = $derived.by(() => {
-		if (disabled) return -1;
-		const selected = opts.findIndex((o) => o.value === value && !o.disabled);
-		return selected >= 0 ? selected : opts.findIndex((o) => !o.disabled);
-	});
+	const checkedIndex = $derived(opts.findIndex((o) => o.value === value));
+	// Roving tabindex must skip a disabled checked option, or the group loses its only tab stop.
+	const focusable = $derived(disabled ? -1 : checkedIndex >= 0 && !opts[checkedIndex]?.disabled ? checkedIndex : opts.findIndex((o) => !o.disabled));
 </script>
 
 <div class="o-segmented o-{size}" class:o-block={block} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} tabindex="-1" bind:this={root} {onkeydown}>

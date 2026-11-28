@@ -29,6 +29,7 @@ export { default as MenuSeparator } from './components/actions/MenuSeparator.sve
 export { default as Meter } from './components/display/Meter.svelte';
 export { default as Modal } from './components/overlays/Modal.svelte';
 export { default as Notice } from './components/feedback/Notice.svelte';
+export { default as NumberInput } from './components/forms/NumberInput.svelte';
 export { default as Overlays } from './components/overlays/Overlays.svelte';
 export { default as Page } from './components/layout/Page.svelte';
 export { default as Popover } from './components/overlays/Popover.svelte';

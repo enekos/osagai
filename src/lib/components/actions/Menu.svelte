@@ -39,7 +39,7 @@
 		open = false;
 		if (refocus) root?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
 	}
-	setMenu(() => close());
+	setMenu(() => close(true));
 
 	function items(): HTMLElement[] {
 		return panel ? [...panel.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])')] : [];
@@ -73,6 +73,10 @@
 		if (e.key === 'Escape') {
 			e.stopPropagation();
 			close(true);
+			return;
+		}
+		if (e.key === 'Tab') {
+			close(); // let focus move on; don't leave an orphaned open menu
 			return;
 		}
 		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;

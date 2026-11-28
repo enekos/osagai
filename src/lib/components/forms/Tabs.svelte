@@ -15,10 +15,9 @@
 	}: { value: T; items: readonly OptionInput<T>[]; size?: 'md' | 'sm'; label?: string; block?: boolean; id?: string; controls?: string; onchange?: (value: T) => void } = $props();
 
 	const options = $derived(toOptions(items));
-	const focusable = $derived.by(() => {
-		const selected = options.findIndex((o) => o.value === value && !o.disabled);
-		return selected >= 0 ? selected : options.findIndex((o) => !o.disabled);
-	});
+	const activeIndex = $derived(options.findIndex((o) => o.value === value));
+	// Roving tabindex must skip a disabled selected tab, or the tablist loses its only tab stop.
+	const focusable = $derived(activeIndex >= 0 && !options[activeIndex]?.disabled ? activeIndex : options.findIndex((o) => !o.disabled));
 	let root: HTMLDivElement | undefined = $state();
 
 	function pick(v: T) {

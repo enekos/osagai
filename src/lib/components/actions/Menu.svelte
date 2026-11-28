@@ -33,6 +33,7 @@
 
 	let root: HTMLSpanElement | undefined = $state();
 	let panel: HTMLDivElement | undefined = $state();
+	let focusLast = false;
 
 	function close(refocus = false) {
 		open = false;
@@ -41,26 +42,25 @@
 	setMenu(() => close(true));
 
 	function items(): HTMLElement[] {
-		return panel ? [...panel.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])')] : [];
+		return panel ? [...panel.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])')] : [];
 	}
 
-	// Move focus into the menu when it opens (APG menu-button pattern).
-	$effect(() => {
-		if (open && panel) items()[0]?.focus({ preventScroll: true });
-	});
+	function show(last = false) {
+		focusLast = last;
+		open = true;
+	}
 
 	function triggerKeydown(e: KeyboardEvent) {
 		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
 		e.preventDefault();
-		if (!open) open = true; // the effect above focuses the first item
-		else if (e.key === 'ArrowUp') items().at(-1)?.focus();
-		else items()[0]?.focus();
+		show(e.key === 'ArrowUp');
 	}
 
 	const triggerProps: TriggerProps = {
 		onclick: (e: MouseEvent) => {
 			e.stopPropagation();
-			open = !open;
+			if (open) close();
+			else show();
 		},
 		onkeydown: triggerKeydown,
 		'aria-haspopup': 'menu',
@@ -86,6 +86,13 @@
 		const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : e.key === 'ArrowDown' ? (at + 1) % list.length : (at - 1 + list.length) % list.length;
 		list[next]?.focus();
 	}
+
+	$effect(() => {
+		if (!open || !panel) return;
+		const list = items();
+		(focusLast ? list.at(-1) : list[0])?.focus();
+		focusLast = false;
+	});
 </script>
 
 <span class="o-menu-root" bind:this={root}>

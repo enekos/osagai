@@ -4,6 +4,7 @@ import Button from './components/actions/Button.svelte';
 import Checkbox from './components/forms/Checkbox.svelte';
 import Choice from './components/forms/Choice.svelte';
 import Input from './components/forms/Input.svelte';
+import NumberInput from './components/forms/NumberInput.svelte';
 import Kbd from './components/display/Kbd.svelte';
 import Breadcrumbs from './components/navigation/Breadcrumbs.svelte';
 import CodeView from './components/display/CodeView.svelte';
@@ -379,6 +380,84 @@ describe('Input', () => {
 	it('takes a bare class for inline editing', () => {
 		const t = render(Input, { value: 'x', bare: true });
 		expect(t.querySelector('input')?.classList.contains('o-bare')).toBe(true);
+	});
+});
+
+describe('NumberInput', () => {
+	it('steps with arrows, shift and buttons, clamped to min and max', () => {
+		const changed: (number | null)[] = [];
+		const t = render(NumberInput, { value: 9, min: 0, max: 10, onchange: (v: number | null) => changed.push(v) });
+		const input = t.querySelector('input')!;
+		expect(input.getAttribute('role')).toBe('spinbutton');
+		expect(input.getAttribute('aria-valuenow')).toBe('9');
+		const [down, up] = [...t.querySelectorAll('button')];
+		key(input, 'ArrowUp');
+		expect(changed).toEqual([10]);
+		key(input, 'ArrowUp'); // at max: no change, no event
+		expect(changed).toEqual([10]);
+		expect(up!.disabled).toBe(true);
+		key(input, 'ArrowDown');
+		up!.click();
+		flushSync();
+		down!.click();
+		flushSync();
+		expect(changed).toEqual([10, 9, 10, 9]);
+		expect(input.value).toBe('9');
+		key(input, 'End');
+		key(input, 'Home');
+		expect(input.value).toBe('0');
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', shiftKey: true, bubbles: true, cancelable: true }));
+		flushSync();
+		expect(input.value).toBe('10');
+	});
+
+	it('steps from empty to min', () => {
+		const t = render(NumberInput, { value: null, min: 2 });
+		key(t.querySelector('input')!, 'ArrowUp');
+		expect(t.querySelector('input')!.value).toBe('2');
+	});
+
+	it('shows typed numbers live, clamps on blur, and empty is null', () => {
+		const changed: (number | null)[] = [];
+		const t = render(NumberInput, { value: 5, max: 10, onchange: (v: number | null) => changed.push(v) });
+		const input = t.querySelector('input')!;
+		input.dispatchEvent(new Event('focus'));
+		input.value = '42';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(input.getAttribute('aria-valuenow')).toBe('42');
+		input.dispatchEvent(new Event('blur'));
+		flushSync();
+		expect(changed).toEqual([10]);
+		expect(input.value).toBe('10');
+		input.dispatchEvent(new Event('focus'));
+		input.value = '';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('blur'));
+		flushSync();
+		expect(changed).toEqual([10, null]);
+		expect(input.getAttribute('aria-valuenow')).toBeNull();
+	});
+
+	it('ignores junk while typing and Escape reverts to the committed value', () => {
+		const changed: (number | null)[] = [];
+		const t = render(NumberInput, { value: 5, onchange: (v: number | null) => changed.push(v) });
+		const input = t.querySelector('input')!;
+		input.dispatchEvent(new Event('focus'));
+		input.value = 'ab';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(input.getAttribute('aria-valuenow')).toBe('5');
+		key(input, 'Escape');
+		expect(input.value).toBe('5');
+		expect(changed).toEqual([]);
+	});
+
+	it('steps decimals without float dust', () => {
+		const t = render(NumberInput, { value: 0.2, step: 0.1 });
+		const input = t.querySelector('input')!;
+		key(input, 'ArrowUp');
+		expect(input.value).toBe('0.3');
 	});
 });
 

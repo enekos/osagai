@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@enekos/affected':
+        specifier: ^0.2.0
+        version: 0.2.0
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.13.0)
@@ -100,6 +103,57 @@ packages:
   '@csstools/css-tokenizer@4.0.2':
     resolution: {integrity: sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==}
     engines: {node: '>=20.19.0'}
+
+  '@enekos/affected-darwin-arm64@0.2.0':
+    resolution: {integrity: sha512-47WRFDXOI+ylMKWjETUcxY1aWSvGX/NcIlogOETdSXp+JJnI8s6/1K62cqGrykD0oAK1UVwt4QUPZSBOBt2qSw==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@enekos/affected-darwin-x64@0.2.0':
+    resolution: {integrity: sha512-Z+pJr/N4nNP8b61MERKDOkJm2vD3nwwBbHhGJuGnpUO9iGjmWTwslrkOdiY8pi7RCf9lKA3D2ewq5hVZm2NXrw==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@enekos/affected-linux-arm64-gnu@0.2.0':
+    resolution: {integrity: sha512-fFnFmHw2xqKNK9cbi2gXY5kLmuiBpl06Eoxn9OKtgJNBTn3KY1K7yl4Z3FKG52Yf3pymjdqKyyFOsUEM6iOK9A==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@enekos/affected-linux-arm64-musl@0.2.0':
+    resolution: {integrity: sha512-N5IuL8DT8LQbavZWPNCSxPqg7fRC57S05U9w86Uh1/2Bc8aLgmkAAKJuhYeapMWBbnoKGyNEdNKhnz8Ff0OIQQ==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@enekos/affected-linux-x64-gnu@0.2.0':
+    resolution: {integrity: sha512-hTIKPA3NY9SIpMMPKx3uTDktgV8iL1nJSJwgF0+3oMrQsKfKYY1k+bzJYwjHN6T1+u6hsf3czcKEOfQVVim49g==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@enekos/affected-linux-x64-musl@0.2.0':
+    resolution: {integrity: sha512-DSPGZwKY8ZYqs+MXgZXBBDsDpuXu2D71aLjFHttSJ5M5yLaQJZ/C6cO7ohV2Yus5lMyMLzY0cm7agJkNEm2TOQ==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@enekos/affected-win32-x64-msvc@0.2.0':
+    resolution: {integrity: sha512-HlYVcPvKNnxd05AVknewinlcfcR21/UImJpdQEmDjDy34ttpXCX8lR/AgqSdXuhu2FFnwAhTFmCYjvwhilALLg==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [win32]
+
+  '@enekos/affected@0.2.0':
+    resolution: {integrity: sha512-AJG6p0GYSLkS1uIOlH4V+TnPwAp/zHp5v2X6ykem0vocAey9CII2RK2rada3F0qP5GZ+5JOTURSR8zGzau0YjQ==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -238,36 +292,42 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-musl@1.2.12':
     resolution: {integrity: sha512-5YK1I9SqDkbPgc1IA8BgDl34suqUS2q0KWnBrirm0E51YjOs6eo6dV6jbQfNE/argHRSvd0QUGgtpIoYx+WWpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-ppc64-gnu@1.2.12':
     resolution: {integrity: sha512-Rkcrmp7eFRg74yL5fXEU91JEWbdEPLevWwGtXpmhbjlD1StScbWTmO94Bhly+Mo+ketKYkdmM1vNUKeWSlx8cQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-s390x-gnu@1.2.12':
     resolution: {integrity: sha512-qvK4DuAsQc2BSjlx+Xr+IzOIvvxbGZqxFwdWfG6F518Erj0GGISyQbJ6pIappnOxlNPzNHvo/L0BwB30GZ+zVw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-gnu@1.2.12':
     resolution: {integrity: sha512-Q9uLBO53Xd4QIq1WOycVQyPP1O4HhraEV2qqb3uTrnVw6QZih9duY4vNXOivL1xoUS1/z+W8eF4NMfl2a8Sdjw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-musl@1.2.12':
     resolution: {integrity: sha512-3IBxWFMjbOZskDPKv8Lf9BCnahlKuHthWkYnyIxOH/QcJrFcS4EmcenthApkwr/5+nEqZlLzeYbxeMaX7A5u4g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-openharmony-arm64@1.2.12':
     resolution: {integrity: sha512-xtX61xg4LKPkPWilZU1ynKClz5Gj4bf74LML4r3eVLWumKnGjoEr1OSHQhMdbBDoYTi+yjrujvpZe2pUnqCrrA==}
@@ -771,24 +831,28 @@ packages:
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-arm64-musl@1.33.0:
     resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-linux-x64-gnu@1.33.0:
     resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-x64-musl@1.33.0:
     resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-win32-arm64-msvc@1.33.0:
     resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
@@ -1269,6 +1333,37 @@ snapshots:
       css-tree: 3.2.1
 
   '@csstools/css-tokenizer@4.0.2': {}
+
+  '@enekos/affected-darwin-arm64@0.2.0':
+    optional: true
+
+  '@enekos/affected-darwin-x64@0.2.0':
+    optional: true
+
+  '@enekos/affected-linux-arm64-gnu@0.2.0':
+    optional: true
+
+  '@enekos/affected-linux-arm64-musl@0.2.0':
+    optional: true
+
+  '@enekos/affected-linux-x64-gnu@0.2.0':
+    optional: true
+
+  '@enekos/affected-linux-x64-musl@0.2.0':
+    optional: true
+
+  '@enekos/affected-win32-x64-msvc@0.2.0':
+    optional: true
+
+  '@enekos/affected@0.2.0':
+    optionalDependencies:
+      '@enekos/affected-darwin-arm64': 0.2.0
+      '@enekos/affected-darwin-x64': 0.2.0
+      '@enekos/affected-linux-arm64-gnu': 0.2.0
+      '@enekos/affected-linux-arm64-musl': 0.2.0
+      '@enekos/affected-linux-x64-gnu': 0.2.0
+      '@enekos/affected-linux-x64-musl': 0.2.0
+      '@enekos/affected-win32-x64-msvc': 0.2.0
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.13.0)':
     dependencies:

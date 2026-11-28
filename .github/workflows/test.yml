@@ -1,0 +1,19 @@
+name: test
+
+on: pull_request
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 10 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # Runs only the tests the diff reaches; full suite when analysis is
+      # incomplete, skip (green) when nothing is hit. Summary lists why.
+      - uses: enekos/affected@v0
+        with:
+          run: pnpm vitest run {files}

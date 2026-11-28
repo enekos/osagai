@@ -11,9 +11,14 @@
 		size = 'md',
 		steppers = true,
 		disabled = false,
+		readonly = false,
 		id,
 		element = $bindable(),
 		onchange,
+		oninput: userInput,
+		onkeydown: userKeydown,
+		onfocus: userFocus,
+		onblur: userBlur,
 		class: className = '',
 		...rest
 	}: Omit<HTMLInputAttributes, 'size' | 'value' | 'type' | 'onchange'> & {
@@ -38,15 +43,26 @@
 		if (!focused) text = value === null ? '' : String(value);
 	});
 
+	// A lone comma is the decimal separator (eu/es keyboards, the iOS decimal
+	// keypad); next to a dot or another comma it is ambiguous and rejected.
+	// Strict decimal only: Number() would also take "0x10" and "1e5".
+	const DECIMAL = /^-?(\d+\.?\d*|\.\d+)$/;
 	// undefined = not a number (an intermediate like "-" or "1.")
 	const parse = (s: string): number | null | undefined => {
-		const t = s.trim();
+		let t = s.trim();
 		if (t === '') return null;
+		if (t.includes(',')) {
+			if (t.includes('.') || t.indexOf(',') !== t.lastIndexOf(',')) return undefined;
+			t = t.replace(',', '.');
+		}
+		if (!DECIMAL.test(t)) return undefined;
 		const n = Number(t);
 		return Number.isFinite(n) ? n : undefined;
 	};
 	const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
 	const digits = (n: number) => (String(n).split('.')[1]?.split('e')[0]?.length ?? 0);
+	const precision = $derived(Math.max(digits(step), digits(min ?? 0), digits(max ?? 0)));
+	const frozen = $derived(disabled || readonly);
 
 	function commit() {
 		const n = parse(text);
@@ -59,25 +75,28 @@
 	}
 
 	function stepBy(delta: number) {
-		if (disabled) return;
+		if (frozen) return;
 		const from = value ?? parse(text) ?? null;
-		const next = from === null ? clamp(min ?? 0) : clamp(from + delta);
-		value = Number(next.toFixed(Math.max(digits(step), digits(min ?? 0))));
+		const raw = from === null ? (min ?? 0) : from + delta;
+		value = clamp(Number(raw.toFixed(precision))); // round first, then clamp: rounding must never push past a bound
 		text = String(value);
-		committed = value;
-		onchange?.(value);
+		if (value !== committed) {
+			committed = value;
+			onchange?.(value);
+		}
 		element?.focus();
 	}
 
-	const canDown = $derived(!disabled && !(value !== null && min !== undefined && value <= min));
-	const canUp = $derived(!disabled && !(value !== null && max !== undefined && value >= max));
+	const canDown = $derived(!frozen && !(value !== null && min !== undefined && value <= min));
+	const canUp = $derived(!frozen && !(value !== null && max !== undefined && value >= max));
 
 	function oninput(e: Event & { currentTarget: HTMLInputElement }) {
 		const n = parse(e.currentTarget.value);
 		if (n !== undefined) value = n; // unclamped: commit() clamps, so typing "-5" never fights
+		userInput?.(e);
 	}
 
-	function onkeydown(e: KeyboardEvent) {
+	function onkeydown(e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
 		const big = e.shiftKey ? 10 : 1;
 		if (e.key === 'ArrowUp') {
 			e.preventDefault();
@@ -85,24 +104,13 @@
 		} else if (e.key === 'ArrowDown') {
 			e.preventDefault();
 			if (canDown) stepBy(-step * big);
-		} else if (e.key === 'Home' && min !== undefined) {
-			e.preventDefault();
-			value = min;
-			text = String(min);
-			committed = min;
-			onchange?.(min);
-		} else if (e.key === 'End' && max !== undefined) {
-			e.preventDefault();
-			value = max;
-			text = String(max);
-			committed = max;
-			onchange?.(max);
 		} else if (e.key === 'Enter') {
 			commit();
 		} else if (e.key === 'Escape') {
-			text = committed === null ? '' : String(committed);
 			value = committed;
+			text = committed === null ? '' : String(committed);
 		}
+		userKeydown?.(e);
 	}
 </script>
 
@@ -115,7 +123,7 @@
 		bind:value={text}
 		{...rest}
 		type="text"
-		inputmode="decimal"
+		inputmode={min !== undefined && min < 0 ? 'text' : 'decimal'}
 		role="spinbutton"
 		autocomplete="off"
 		id={id ?? field?.id}
@@ -125,13 +133,18 @@
 		aria-describedby={field?.describedBy}
 		aria-invalid={field?.invalid || undefined}
 		{disabled}
+		{readonly}
 		class="o-in"
 		{oninput}
 		{onkeydown}
-		onfocus={() => (focused = true)}
-		onblur={() => {
+		onfocus={(e) => {
+			focused = true;
+			userFocus?.(e);
+		}}
+		onblur={(e) => {
 			focused = false;
 			commit();
+			userBlur?.(e);
 		}} />
 	{#if steppers}
 		<button type="button" class="o-step" tabindex="-1" aria-hidden="true" disabled={!canUp} onmousedown={(e) => e.preventDefault()} onclick={() => stepBy(step)}><Icon name="plus" size={13} /></button>

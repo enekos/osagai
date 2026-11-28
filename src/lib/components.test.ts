@@ -403,9 +403,9 @@ describe('NumberInput', () => {
 		flushSync();
 		expect(changed).toEqual([10, 9, 10, 9]);
 		expect(input.value).toBe('9');
+		key(input, 'Home'); // caret keys stay caret keys
 		key(input, 'End');
-		key(input, 'Home');
-		expect(input.value).toBe('0');
+		expect(input.value).toBe('9');
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', shiftKey: true, bubbles: true, cancelable: true }));
 		flushSync();
 		expect(input.value).toBe('10');
@@ -458,6 +458,67 @@ describe('NumberInput', () => {
 		const input = t.querySelector('input')!;
 		key(input, 'ArrowUp');
 		expect(input.value).toBe('0.3');
+	});
+
+	it('accepts a comma as the decimal separator and rejects ambiguous input', () => {
+		const t = render(NumberInput, { value: 1 });
+		const input = t.querySelector('input')!;
+		input.dispatchEvent(new Event('focus'));
+		input.value = '3,14';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('blur'));
+		flushSync();
+		expect(input.value).toBe('3.14');
+		input.dispatchEvent(new Event('focus'));
+		input.value = '1,234.56';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('blur'));
+		flushSync();
+		expect(input.value).toBe('3.14');
+	});
+
+	it('rejects hex and exponent notation', () => {
+		const t = render(NumberInput, { value: 2 });
+		const input = t.querySelector('input')!;
+		input.dispatchEvent(new Event('focus'));
+		input.value = '0x10';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(input.getAttribute('aria-valuenow')).toBe('2');
+		input.value = '1e5';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('blur'));
+		flushSync();
+		expect(input.value).toBe('2');
+	});
+
+	it('never steps past a max finer than the step', () => {
+		const t = render(NumberInput, { value: 0, min: 0, max: 0.05, step: 0.1 });
+		const input = t.querySelector('input')!;
+		key(input, 'ArrowUp');
+		expect(input.value).toBe('0.05');
+	});
+
+	it('readonly freezes the steppers and the arrows', () => {
+		const t = render(NumberInput, { value: 5, readonly: true });
+		const input = t.querySelector('input')!;
+		key(input, 'ArrowUp');
+		expect(input.value).toBe('5');
+		expect([...t.querySelectorAll('button')].every((b) => b.disabled)).toBe(true);
+	});
+
+	it('still calls the caller’s own input and keydown handlers', () => {
+		const seen: string[] = [];
+		const t = render(NumberInput, {
+			value: 1,
+			oninput: () => seen.push('input'),
+			onkeydown: (e: KeyboardEvent) => seen.push(e.key)
+		});
+		const input = t.querySelector('input')!;
+		input.value = '12';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		key(input, 'ArrowUp');
+		expect(seen).toEqual(['input', 'ArrowUp']);
 	});
 });
 

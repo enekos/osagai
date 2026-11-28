@@ -14,6 +14,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Runs only the tests the diff reaches; full suite when analysis is
       # incomplete, skip (green) when nothing is hit. Summary lists why.
+      # -g: svelte.config.js is read implicitly by vite-plugin-svelte, so no
+      # import reaches it — make it a global (any change runs everything).
       - uses: enekos/affected@v0
         with:
+          args: -g svelte.config.js
           run: pnpm vitest run {files}

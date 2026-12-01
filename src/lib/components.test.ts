@@ -17,6 +17,8 @@ import MenuItem from './components/actions/MenuItem.svelte';
 import Select from './components/forms/Select.svelte';
 import Tabs from './components/forms/Tabs.svelte';
 import Overlays from './components/overlays/Overlays.svelte';
+import Modal from './components/overlays/Modal.svelte';
+import Drawer from './components/overlays/Drawer.svelte';
 import Popover from './components/overlays/Popover.svelte';
 import Collapsible from './components/layout/Collapsible.svelte';
 import AccordionFixture from './accordion.test.svelte';
@@ -27,6 +29,7 @@ import TopProgress from './components/feedback/TopProgress.svelte';
 import AvatarGroup from './components/display/AvatarGroup.svelte';
 import CommandPalette from './components/overlays/CommandPalette.svelte';
 import Segmented from './components/forms/Segmented.svelte';
+import SplitView from './components/layout/SplitView.svelte';
 import Progress from './components/display/Progress.svelte';
 import Meter from './components/display/Meter.svelte';
 import StackedBar from './components/display/StackedBar.svelte';
@@ -114,6 +117,21 @@ describe('Tabs', () => {
 		expect([...disabled.querySelectorAll<HTMLButtonElement>('[role="tab"]')].map((tab) => tab.tabIndex)).toEqual([-1, 0]);
 		const missing = render(Tabs, { value: 'missing', items: ['a', 'b'] });
 		expect([...missing.querySelectorAll<HTMLButtonElement>('[role="tab"]')].map((tab) => tab.tabIndex)).toEqual([0, -1]);
+	});
+
+	it('moves with the arrows and picks the focused tab, skipping disabled ones', () => {
+		const t = render(Tabs, { value: 'a', items: ['a', { value: 'b', label: 'B', disabled: true }, 'c'] });
+		const tabs = [...t.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		tabs[0]!.focus();
+		key(tabs[0]!, 'ArrowRight');
+		expect(document.activeElement).toBe(tabs[2]);
+		expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');
+		key(tabs[2]!, 'ArrowRight');
+		expect(document.activeElement).toBe(tabs[0]);
+		key(tabs[0]!, 'End');
+		expect(document.activeElement).toBe(tabs[2]);
+		key(tabs[2]!, 'Home');
+		expect(document.activeElement).toBe(tabs[0]);
 	});
 });
 
@@ -296,6 +314,31 @@ describe('Menu', () => {
 		const external = render(Menu, { open: true, children: menuItems });
 		expect(external.querySelector('[role="menu"]')).not.toBeNull();
 		expect(document.activeElement?.textContent).toBe('One');
+	});
+
+	it('jumps to an item by typing, cycling on a repeated letter', () => {
+		vi.useFakeTimers();
+		try {
+			const labeled = createRawSnippet(() => ({ render: () => '<div><button role="menuitem">New file</button><button role="menuitem">New folder</button><button role="menuitem">Open</button></div>' }));
+			const t = render(Menu, { children: labeled });
+			key(t.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!, 'ArrowDown');
+			expect(document.activeElement?.textContent).toBe('New file');
+			key(document.activeElement!, 'o');
+			expect(document.activeElement?.textContent).toBe('Open');
+			vi.advanceTimersByTime(500);
+			key(document.activeElement!, 'n');
+			expect(document.activeElement?.textContent).toBe('New file');
+			key(document.activeElement!, 'n');
+			expect(document.activeElement?.textContent).toBe('New folder');
+			vi.advanceTimersByTime(500);
+			key(document.activeElement!, 'o');
+			key(document.activeElement!, 'p'); // a growing query stays on a match it already reached
+			expect(document.activeElement?.textContent).toBe('Open');
+			key(document.activeElement!, 'Backspace'); // non-printable keys are not typeahead
+			expect(document.activeElement?.textContent).toBe('Open');
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 
@@ -638,6 +681,35 @@ describe('Popover', () => {
 	});
 });
 
+describe('Modal', () => {
+	it('locks scroll while open, closes on Escape and restores focus', async () => {
+		const trigger = document.createElement('button');
+		document.body.appendChild(trigger);
+		trigger.focus();
+		const t = render(Modal, { open: true, title: 'Confirm', children: text('Are you sure?') });
+		expect(document.body.style.overflow).toBe('hidden');
+		await new Promise((r) => requestAnimationFrame(r));
+		expect(t.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
+		key(document.body, 'Escape');
+		expect(t.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.body.style.overflow).toBe('');
+		expect(document.activeElement).toBe(trigger);
+	});
+
+	it('hands Escape to the topmost layer when a Modal opens over a Drawer', () => {
+		const d = render(Drawer, { open: true, title: 'Filters', children: text('Drawer body') });
+		const m = render(Modal, { open: true, title: 'Confirm', children: text('Modal body') });
+		expect(document.body.style.overflow).toBe('hidden');
+		key(document.body, 'Escape');
+		expect(m.querySelector('[role="dialog"]')).toBeNull();
+		expect(d.querySelector('[role="dialog"]')).not.toBeNull();
+		expect(document.body.style.overflow).toBe('hidden'); // still locked: the drawer is open
+		key(document.body, 'Escape');
+		expect(d.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.body.style.overflow).toBe('');
+	});
+});
+
 describe('Collapsible', () => {
 	it('toggles its region and keeps a closed one inert', () => {
 		const ontoggle = vi.fn();
@@ -677,6 +749,39 @@ describe('Accordion', () => {
 		t.querySelectorAll<HTMLButtonElement>('.o-collapsible-head')[2]!.click();
 		flushSync();
 		expect(expanded(t)).toEqual(['true', 'false', 'true']);
+	});
+});
+
+describe('SplitView', () => {
+	const widths = (t: HTMLElement) => t.querySelector<HTMLElement>('.o-split')!.style.getPropertyValue('--o-split-aside');
+
+	it('has no divider unless resizable', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main') });
+		expect(t.querySelector('[role="separator"]')).toBeNull();
+	});
+
+	it('arrow-keys the divider, clamped to min', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main'), resizable: true, asideWidth: '300px', placement: 'end' });
+		const divider = t.querySelector<HTMLElement>('[role="separator"]')!;
+		expect(divider.getAttribute('aria-valuenow')).toBe('300');
+		key(divider, 'ArrowLeft'); // an end aside grows leftwards
+		expect(widths(t)).toBe('316px');
+		key(divider, 'ArrowRight');
+		expect(widths(t)).toBe('300px');
+		for (let i = 0; i < 30; i++) key(divider, 'ArrowRight');
+		expect(widths(t)).toBe('120px');
+	});
+
+	it('drags the divider from the container edge', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main'), resizable: true, asideWidth: '300px' });
+		const root = t.querySelector<HTMLElement>('.o-split')!;
+		vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ right: 800, left: 0, width: 800 } as DOMRect);
+		const divider = t.querySelector<HTMLElement>('[role="separator"]')!;
+		divider.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, clientY: 10, bubbles: true }));
+		window.dispatchEvent(new PointerEvent('pointermove', { clientX: 560, clientY: 10 }));
+		flushSync();
+		expect(widths(t)).toBe('240px');
+		window.dispatchEvent(new PointerEvent('pointerup', { clientX: 560, clientY: 10 }));
 	});
 });
 

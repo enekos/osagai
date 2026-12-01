@@ -53,6 +53,8 @@ export { default as Tile } from './components/layout/Tile.svelte';
 export { default as TopProgress } from './components/feedback/TopProgress.svelte';
 
 export { anchor, type AnchorOptions, type AnchorTarget } from './actions/anchor.js';
+export { drag, type DragDelta, type DragOptions } from './actions/drag.js';
+export { roving, type RovingOptions } from './actions/roving.js';
 export { tooltip, type TooltipInput, type TooltipOptions } from './actions/tooltip.js';
 export { tooltips, type TooltipItem } from './state/tooltip.svelte.js';
 export { query, type Query, type QueryOptions } from './state/query.svelte.js';
@@ -68,3 +70,6 @@ export { toast, type ToastAction, type ToastItem, type ToastKind, type ToastOpti
 export { shortcuts, keyboardBusy, type ShortcutMap, type ShortcutOptions } from './state/shortcuts.svelte.js';
 export { copy, copied, type CopyOptions } from './state/clipboard.svelte.js';
 export { formatKeys, isMac, matchKeys, parseKeys, spokenKeys, type Combo } from './utils/keys.js';
+export { matchTypeahead, Typeahead } from './utils/typeahead.js';
+export { Layer, type LayerOptions } from './utils/layer.js';
+export { announce } from './utils/announce.js';

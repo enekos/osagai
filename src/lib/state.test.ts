@@ -14,7 +14,10 @@ import { copied, copy } from './state/clipboard.svelte.js';
 import { iconNames, registerIcons } from './utils/icons.js';
 import { toOptions } from './utils/options.js';
 import { placeBox } from './utils/position.js';
+import { matchTypeahead, Typeahead } from './utils/typeahead.js';
 import { trapTab } from './utils/focus.js';
+import { drag } from './actions/drag.js';
+import { announce } from './utils/announce.js';
 import { tooltips } from './state/tooltip.svelte.js';
 import { addDays, addMonths, clampDate, isDate, monthGrid, weekdayNames } from './utils/dates.js';
 
@@ -46,6 +49,88 @@ describe('focus trap', () => {
 		expect(event.defaultPrevented).toBe(true);
 		expect(document.activeElement).toBe(dialog);
 		dialog.remove();
+	});
+});
+
+describe('drag', () => {
+	const setup = (opts: Parameters<typeof drag>[1]) => {
+		const el = document.createElement('div');
+		document.body.appendChild(el);
+		drag(el, opts);
+		return el;
+	};
+
+	it('starts after the threshold, reports deltas and restores selection on release', () => {
+		const moves: number[] = [];
+		let started = 0;
+		let ended = 0;
+		const el = setup({ threshold: 3, onstart: () => started++, onmove: (m) => moves.push(m.dx), onend: () => ended++ });
+		el.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+		window.dispatchEvent(new PointerEvent('pointermove', { clientX: 101, clientY: 100 }));
+		expect(started).toBe(0);
+		window.dispatchEvent(new PointerEvent('pointermove', { clientX: 110, clientY: 100 }));
+		expect(started).toBe(1);
+		expect(document.body.style.userSelect).toBe('none');
+		expect(moves).toEqual([10]);
+		window.dispatchEvent(new PointerEvent('pointerup', { clientX: 110, clientY: 100 }));
+		expect(ended).toBe(1);
+		expect(document.body.style.userSelect).toBe('');
+	});
+
+	it('treats a press without movement as a click, not a drag', () => {
+		let started = 0;
+		let ended = 0;
+		const el = setup({ onstart: () => started++, onmove: () => {}, onend: () => ended++ });
+		el.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+		window.dispatchEvent(new PointerEvent('pointerup', { clientX: 100, clientY: 100 }));
+		expect(started).toBe(0);
+		expect(ended).toBe(0);
+	});
+});
+
+describe('announce', () => {
+	it('publishes to a polite live region on the next frame', async () => {
+		announce('3 rows selected');
+		await new Promise((r) => requestAnimationFrame(r));
+		expect(document.querySelector('[role="status"]')?.textContent).toBe('3 rows selected');
+	});
+});
+
+describe('typeahead', () => {
+	const press = (key: string, opts: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key, cancelable: true, ...opts });
+
+	it('matches the next label from a position, wrapping and ignoring case', () => {
+		const labels = ['New file', 'New folder', 'Open'];
+		expect(matchTypeahead(labels, 'o', 0)).toBe(2);
+		expect(matchTypeahead(labels, 'n', 1)).toBe(1);
+		expect(matchTypeahead(labels, 'n', 2)).toBe(0);
+		expect(matchTypeahead(labels, 'new f', 0)).toBe(0);
+		expect(matchTypeahead(labels, 'zzz', 0)).toBe(-1);
+	});
+
+	it('accumulates printable keys and collapses a run of one letter to cycling', () => {
+		const t = new Typeahead();
+		expect(t.key(press('n'))).toBe('n');
+		expect(t.key(press('e'))).toBe('ne');
+		expect(t.key(press('w'))).toBe('new');
+		t.reset();
+		expect(t.key(press('n'))).toBe('n');
+		expect(t.key(press('n'))).toBe('n');
+	});
+
+	it('ignores shortcuts, IME composition and a lone space, and resets after a pause', () => {
+		vi.useFakeTimers();
+		try {
+			const t = new Typeahead();
+			expect(t.key(press('k', { metaKey: true }))).toBeNull();
+			expect(t.key(press(' '))).toBeNull();
+			expect(t.key(press('n'))).toBe('n');
+			expect(t.key(press(' '))).toBe('n '); // mid-query, space is text
+			vi.advanceTimersByTime(500);
+			expect(t.key(press('e'))).toBe('e');
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 

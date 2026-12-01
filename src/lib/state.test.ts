@@ -15,6 +15,7 @@ import { iconNames, registerIcons } from './utils/icons.js';
 import { toOptions } from './utils/options.js';
 import { placeBox } from './utils/position.js';
 import { matchTypeahead, Typeahead } from './utils/typeahead.js';
+import { Selection } from './state/selection.svelte.js';
 import { trapTab } from './utils/focus.js';
 import { drag } from './actions/drag.js';
 import { announce } from './utils/announce.js';
@@ -93,6 +94,47 @@ describe('announce', () => {
 		announce('3 rows selected');
 		await new Promise((r) => requestAnimationFrame(r));
 		expect(document.querySelector('[role="status"]')?.textContent).toBe('3 rows selected');
+	});
+});
+
+describe('selection', () => {
+	const letters = ['a', 'b', 'c', 'd', 'e'];
+	const make = () => new Selection<string>(() => letters);
+
+	it('picks one, toggles with mod and ranges with shift from the anchor', () => {
+		const s = make();
+		s.click('b', 1);
+		expect(s.values).toEqual(['b']);
+		s.click('d', 3, { shiftKey: true });
+		expect(s.values).toEqual(['b', 'c', 'd']);
+		s.click('a', 0, { ctrlKey: true });
+		expect(s.values).toEqual(['b', 'c', 'd', 'a']);
+		s.click('c', 2, { metaKey: true }); // toggles one out
+		expect(s.values).toEqual(['b', 'd', 'a']);
+		s.click('e', 4); // plain click replaces and moves the anchor
+		expect(s.values).toEqual(['e']);
+		s.click('c', 2, { shiftKey: true }); // range backwards from the new anchor
+		expect(s.values).toEqual(['c', 'd', 'e']);
+	});
+
+	it('keeps the anchor across ranges so shift-click re-ranges, and mod+shift adds', () => {
+		const s = make();
+		s.click('b', 1);
+		s.click('d', 3, { shiftKey: true });
+		expect(s.values).toEqual(['b', 'c', 'd']);
+		s.click('a', 0, { shiftKey: true }); // same anchor, new range
+		expect(s.values).toEqual(['a', 'b']);
+		s.click('d', 3, { shiftKey: true, ctrlKey: true }); // additive range
+		expect(s.values).toEqual(['a', 'b', 'c', 'd']);
+	});
+
+	it('shift without an anchor picks, and clear empties everything', () => {
+		const s = make();
+		s.click('c', 2, { shiftKey: true });
+		expect(s.values).toEqual(['c']);
+		s.clear();
+		expect(s.empty).toBe(true);
+		expect(s.size).toBe(0);
 	});
 });
 

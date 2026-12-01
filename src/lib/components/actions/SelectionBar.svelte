@@ -1,44 +1,55 @@
-<script lang="ts">
+<script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
 	import Button from './Button.svelte';
 	import Kbd from '../display/Kbd.svelte';
 	import { keyboardBusy } from '../../state/shortcuts.svelte.js';
+	import type { Selection } from '../../state/selection.svelte.js';
 
 	let {
 		count,
+		selection,
 		onclear,
 		noun = ['item', 'items'],
 		hint,
 		label = 'Selection',
 		children
 	}: {
-		count: number;
-		onclear: () => void;
+		/** Selected count; ignored when `selection` is given. */
+		count?: number;
+		/** A shared selection model: the bar shows its size and clears it. */
+		selection?: Selection<T>;
+		onclear?: () => void;
 		noun?: readonly [string, string];
 		hint?: string;
 		label?: string;
 		children?: Snippet;
 	} = $props();
 
-	const text = $derived(`${count.toLocaleString()} ${count === 1 ? noun[0] : noun[1]} selected`);
+	const n = $derived(selection ? selection.size : (count ?? 0));
+	const text = $derived(`${n.toLocaleString()} ${n === 1 ? noun[0] : noun[1]} selected`);
+
+	function clear() {
+		if (selection) selection.clear();
+		else onclear?.();
+	}
 
 	function onkeydown(e: KeyboardEvent) {
-		if (count === 0 || e.key !== 'Escape' || e.defaultPrevented) return;
+		if (n === 0 || e.key !== 'Escape' || e.defaultPrevented) return;
 		if (keyboardBusy(e.target) && !(e.target instanceof Element && e.target.closest('.o-selection-bar'))) return;
 		e.preventDefault();
-		onclear();
+		clear();
 	}
 </script>
 
 <svelte:window {onkeydown} />
 
-<p class="o-selection-live" aria-live="polite">{count > 0 ? text : ''}</p>
-{#if count > 0}
+<p class="o-selection-live" aria-live="polite">{n > 0 ? text : ''}</p>
+{#if n > 0}
 	<div class="o-selection-bar" role="toolbar" aria-label={label}>
 		<span class="o-count" aria-hidden="true">{text}</span>
 		{#if hint}<span class="o-hint">{hint}</span>{/if}
 		{#if children}<div class="o-actions">{@render children()}</div>{/if}
-		<Button variant="ghost" size="sm" onclick={onclear} aria-label="Clear selection">Clear <Kbd keys="esc" /></Button>
+		<Button variant="ghost" size="sm" onclick={clear} aria-label="Clear selection">Clear <Kbd keys="esc" /></Button>
 	</div>
 {/if}
 

@@ -6,6 +6,7 @@ import Choice from './components/forms/Choice.svelte';
 import Input from './components/forms/Input.svelte';
 import NumberInput from './components/forms/NumberInput.svelte';
 import Kbd from './components/display/Kbd.svelte';
+import Listbox from './components/forms/Listbox.svelte';
 import Breadcrumbs from './components/navigation/Breadcrumbs.svelte';
 import CodeView from './components/display/CodeView.svelte';
 import Prose from './components/display/Prose.svelte';
@@ -36,6 +37,7 @@ import Progress from './components/display/Progress.svelte';
 import Meter from './components/display/Meter.svelte';
 import StackedBar from './components/display/StackedBar.svelte';
 import { confirm, dialogs } from './state/dialog.svelte.js';
+import { Selection } from './state/selection.svelte.js';
 import { toast } from './state/toast.svelte.js';
 import { tooltips } from './state/tooltip.svelte.js';
 
@@ -882,6 +884,31 @@ describe('SplitView', () => {
 	});
 });
 
+describe('Listbox multiple', () => {
+	const mdown = (el: Element, opts: MouseEventInit = {}) => {
+		el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, ...opts }));
+		flushSync();
+	};
+
+	it('clicks pick, toggle and range through a shared Selection', () => {
+		const items = ['alpha', 'beta', 'gamma', 'delta'];
+		const selection = new Selection<string>(() => items);
+		const item = createRawSnippet<[string, { index: number; active: boolean }]>((label) => ({ render: () => `<span>${label()}</span>` }));
+		const t = render(Listbox, { items, selection, item });
+		const opts = [...t.querySelectorAll<HTMLElement>('[role="option"]')];
+		expect(t.querySelector('[role="listbox"]')?.getAttribute('aria-multiselectable')).toBe('true');
+		mdown(opts[1]!);
+		expect(selection.values).toEqual(['beta']);
+		mdown(opts[3]!, { shiftKey: true });
+		expect(selection.values).toEqual(['beta', 'gamma', 'delta']);
+		expect(opts[2]!.getAttribute('aria-selected')).toBe('true');
+		expect(opts[0]!.getAttribute('aria-selected')).toBe('false');
+		mdown(opts[0]!, { ctrlKey: true });
+		expect(selection.values).toEqual(['beta', 'gamma', 'delta', 'alpha']);
+		expect(opts[0]!.getAttribute('aria-selected')).toBe('true');
+	});
+});
+
 describe('SelectionBar', () => {
 	it('announces the count, hides at zero and clears on Escape', () => {
 		const onclear = vi.fn();
@@ -903,6 +930,16 @@ describe('SelectionBar', () => {
 		document.body.appendChild(input);
 		key(input, 'Escape');
 		expect(onclear).not.toHaveBeenCalled();
+	});
+
+	it('takes a Selection: shows its size and clears it on Escape', () => {
+		const items = ['a', 'b'];
+		const selection = new Selection<string>(() => items, ['a', 'b']);
+		const t = render(SelectionBar, { selection, noun: ['row', 'rows'] });
+		expect(t.querySelector('[role="toolbar"]')?.textContent).toContain('2 rows selected');
+		key(document.body, 'Escape');
+		expect(selection.size).toBe(0);
+		expect(t.querySelector('[role="toolbar"]')).toBeNull();
 	});
 });
 

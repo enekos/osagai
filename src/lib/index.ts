@@ -62,6 +62,7 @@ export { tooltips, type TooltipItem } from './state/tooltip.svelte.js';
 export { query, type Query, type QueryOptions } from './state/query.svelte.js';
 export { draft, type Draft, type DraftOptions } from './state/draft.svelte.js';
 export { ListCursor, type CursorOptions } from './state/cursor.svelte.js';
+export { Selection, type SelectionMods } from './state/selection.svelte.js';
 export { placeBox, type Align, type Box, type PlaceOptions, type Placement, type Side } from './utils/position.js';
 export { confirm, prompt, dialogs, type ConfirmOptions, type PromptOptions } from './state/dialog.svelte.js';
 export { errorMessage } from './utils/errors.js';

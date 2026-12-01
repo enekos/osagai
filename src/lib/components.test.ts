@@ -115,6 +115,21 @@ describe('Tabs', () => {
 		const missing = render(Tabs, { value: 'missing', items: ['a', 'b'] });
 		expect([...missing.querySelectorAll<HTMLButtonElement>('[role="tab"]')].map((tab) => tab.tabIndex)).toEqual([0, -1]);
 	});
+
+	it('moves with the arrows and picks the focused tab, skipping disabled ones', () => {
+		const t = render(Tabs, { value: 'a', items: ['a', { value: 'b', label: 'B', disabled: true }, 'c'] });
+		const tabs = [...t.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		tabs[0]!.focus();
+		key(tabs[0]!, 'ArrowRight');
+		expect(document.activeElement).toBe(tabs[2]);
+		expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');
+		key(tabs[2]!, 'ArrowRight');
+		expect(document.activeElement).toBe(tabs[0]);
+		key(tabs[0]!, 'End');
+		expect(document.activeElement).toBe(tabs[2]);
+		key(tabs[2]!, 'Home');
+		expect(document.activeElement).toBe(tabs[0]);
+	});
 });
 
 describe('Segmented', () => {

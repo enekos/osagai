@@ -53,6 +53,7 @@ export { default as Tile } from './components/layout/Tile.svelte';
 export { default as TopProgress } from './components/feedback/TopProgress.svelte';
 
 export { anchor, type AnchorOptions, type AnchorTarget } from './actions/anchor.js';
+export { roving, type RovingOptions } from './actions/roving.js';
 export { tooltip, type TooltipInput, type TooltipOptions } from './actions/tooltip.js';
 export { tooltips, type TooltipItem } from './state/tooltip.svelte.js';
 export { query, type Query, type QueryOptions } from './state/query.svelte.js';

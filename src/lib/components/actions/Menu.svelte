@@ -4,6 +4,7 @@
 	import type { IconName } from '../../utils/icons.js';
 	import { setMenu } from '../../context/menu.js';
 	import { anchor } from '../../actions/anchor.js';
+	import { roving } from '../../actions/roving.js';
 
 	interface TriggerProps { onclick: (e: MouseEvent) => void; onkeydown: (e: KeyboardEvent) => void; 'aria-haspopup': 'menu'; 'aria-expanded': boolean }
 
@@ -79,12 +80,6 @@
 			close(); // let focus move on; don't leave an orphaned open menu
 			return;
 		}
-		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
-		e.preventDefault();
-		const list = items();
-		const at = list.indexOf(document.activeElement as HTMLElement);
-		const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : e.key === 'ArrowDown' ? (at + 1) % list.length : (at - 1 + list.length) % list.length;
-		list[next]?.focus();
 	}
 
 	$effect(() => {
@@ -106,7 +101,7 @@
 		{/if}
 	{/if}
 	{#if open}
-		<div class="o-menu" bind:this={panel} role="menu" tabindex="-1" style:min-width={width} {onkeydown} use:anchor={{ to: root, align: align === 'right' ? 'end' : 'start', onoutside: () => close() }}>
+		<div class="o-menu" bind:this={panel} role="menu" tabindex="-1" style:min-width={width} {onkeydown} use:roving={{ selector: '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])', orientation: 'vertical' }} use:anchor={{ to: root, align: align === 'right' ? 'end' : 'start', onoutside: () => close() }}>
 			{@render children()}
 		</div>
 	{/if}

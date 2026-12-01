@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
 	import Icon from '../display/Icon.svelte';
+	import { roving } from '../../actions/roving.js';
 	import { toOptions, type OptionInput } from '../../utils/options.js';
 
 	let {
@@ -14,29 +15,15 @@
 	const picked = $derived(items.findIndex((o) => o.value === value));
 	// Roving tabindex must skip a disabled checked option, or the group loses its only tab stop.
 	const focusable = $derived(picked >= 0 && !items[picked]?.disabled ? picked : items.findIndex((o) => !o.disabled));
-	let root = $state<HTMLElement>();
-
 	function pick(i: number) {
 		const o = items[i];
 		if (!o || o.disabled) return;
 		value = o.value;
 		onchange?.(o.value);
 	}
-	function onkey(e: KeyboardEvent, i: number) {
-		const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-		if (!step) return;
-		e.preventDefault();
-		let j = i;
-		for (const _ of items) {
-			j = (j + step + items.length) % items.length;
-			if (!items[j]?.disabled) break;
-		}
-		pick(j);
-		root?.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
-	}
 </script>
 
-<div class="o-choice" role="radiogroup" aria-label={label} bind:this={root} style:grid-template-columns={columns ? `repeat(${columns}, minmax(0, 1fr))` : undefined}>
+<div class="o-choice" role="radiogroup" aria-label={label} style:grid-template-columns={columns ? `repeat(${columns}, minmax(0, 1fr))` : undefined} use:roving={{ selector: '[role="radio"]:not(:disabled)', homeEnd: false, activate: true }}>
 	{#each items as o, i (o.value)}
 		<button
 			type="button"
@@ -45,8 +32,7 @@
 			tabindex={i === focusable ? 0 : -1}
 			disabled={o.disabled}
 			class:o-on={i === picked}
-			onclick={() => pick(i)}
-			onkeydown={(e) => onkey(e, i)}>
+			onclick={() => pick(i)}>
 			{#if o.icon}<span class="o-ico"><Icon name={o.icon} size={18} stroke={1.5} /></span>{/if}
 			<span class="o-body">
 				<strong>{o.label}</strong>

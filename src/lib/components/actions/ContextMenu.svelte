@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { setMenu } from '../../context/menu.js';
 	import { anchor } from '../../actions/anchor.js';
+	import { roving } from '../../actions/roving.js';
 
 	let { at = $bindable(null), children }: { at?: { x: number; y: number } | HTMLElement | null; children: Snippet } = $props();
 
@@ -34,19 +35,10 @@
 			window.removeEventListener('scroll', scrolled, true);
 		};
 	});
-
-	function onkeydown(e: KeyboardEvent) {
-		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
-		e.preventDefault();
-		const list = panel ? [...panel.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])')] : [];
-		const i = list.indexOf(document.activeElement as HTMLElement);
-		const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
-		list[next]?.focus();
-	}
 </script>
 
 {#if at}
-	<div class="o-context" bind:this={panel} role="menu" tabindex="-1" {onkeydown} use:anchor={{ to: at, gap: at instanceof HTMLElement ? 4 : 0, onoutside: () => close() }}>
+	<div class="o-context" bind:this={panel} role="menu" tabindex="-1" use:roving={{ selector: '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])', orientation: 'vertical' }} use:anchor={{ to: at, gap: at instanceof HTMLElement ? 4 : 0, onoutside: () => close() }}>
 		{@render children()}
 	</div>
 {/if}

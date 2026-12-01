@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
 	import Icon from '../display/Icon.svelte';
+	import { roving } from '../../actions/roving.js';
 	import { toOptions, type OptionInput } from '../../utils/options.js';
 
 	let {
@@ -13,7 +14,6 @@
 	}: { value: T; options: readonly OptionInput<T>[]; size?: 'md' | 'sm'; label?: string; block?: boolean; disabled?: boolean; onchange?: (value: T) => void } = $props();
 
 	const opts = $derived(toOptions(options));
-	let root: HTMLDivElement | undefined = $state();
 
 	function pick(v: T) {
 		if (v === value) return;
@@ -21,25 +21,12 @@
 		onchange?.(v);
 	}
 
-	function onkeydown(e: KeyboardEvent) {
-		const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
-		const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
-		if (!back && !fwd && e.key !== 'Home' && e.key !== 'End') return;
-		e.preventDefault();
-		const radios = root ? [...root.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')] : [];
-		if (!radios.length) return;
-		const at = radios.indexOf(document.activeElement as HTMLButtonElement);
-		const next = e.key === 'Home' ? 0 : e.key === 'End' ? radios.length - 1 : fwd ? (at + 1) % radios.length : (at - 1 + radios.length) % radios.length;
-		radios[next]?.focus();
-		radios[next]?.click();
-	}
-
 	const checkedIndex = $derived(opts.findIndex((o) => o.value === value));
 	// Roving tabindex must skip a disabled checked option, or the group loses its only tab stop.
 	const focusable = $derived(disabled ? -1 : checkedIndex >= 0 && !opts[checkedIndex]?.disabled ? checkedIndex : opts.findIndex((o) => !o.disabled));
 </script>
 
-<div class="o-segmented o-{size}" class:o-block={block} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} tabindex="-1" bind:this={root} {onkeydown}>
+<div class="o-segmented o-{size}" class:o-block={block} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} tabindex="-1" use:roving={{ selector: '[role="radio"]:not(:disabled)', activate: true }}>
 	{#each opts as o, i (i)}
 		<button
 			type="button"

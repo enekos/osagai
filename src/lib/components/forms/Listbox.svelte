@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
+	import type { Selection } from '../../state/selection.svelte.js';
 
 	const uid = $props.id();
 
@@ -7,6 +8,7 @@
 		items,
 		active = $bindable(0),
 		selected,
+		selection,
 		id = `o-lb-${uid}`,
 		label,
 		onpick,
@@ -18,9 +20,11 @@
 		active?: number;
 		/** Index of the committed selection; drives aria-selected (falls back to the active highlight). */
 		selected?: number;
+		/** Multi-select mode: clicks pick/toggle/range through the shared model, and the list becomes aria-multiselectable. */
+		selection?: Selection<T>;
 		id?: string;
 		label?: string;
-		onpick: (item: T, index: number) => void;
+		onpick?: (item: T, index: number) => void;
 		item: Snippet<[T, { index: number; active: boolean }]>;
 		empty?: Snippet;
 		class?: string;
@@ -43,6 +47,7 @@
 	class="o-listbox {className}"
 	role="listbox"
 	aria-label={label}
+	aria-multiselectable={selection ? true : undefined}
 	onmousedown={(e) => e.preventDefault() /* keep focus on the combobox input, even for scrollbar drags */}>
 	{#each items as it, i (i)}
 		<li
@@ -50,10 +55,11 @@
 			class="o-option"
 			class:o-active={i === hi}
 			role="option"
-			aria-selected={selected === undefined ? i === hi : i === selected}
+			aria-selected={selection ? selection.has(it) : selected === undefined ? i === hi : i === selected}
 			onmousedown={(e) => {
 				e.preventDefault();
-				onpick(it, i);
+				if (selection) selection.click(it, i, e);
+				else onpick?.(it, i);
 			}}
 			onmouseenter={() => (active = i)}>
 			{@render item(it, { index: i, active: i === hi })}

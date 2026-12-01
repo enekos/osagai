@@ -13,6 +13,8 @@ export interface DragDelta {
 export interface DragOptions {
 	/** Pixels of movement before the drag starts, so a click stays a click. Default 3. */
 	threshold?: number;
+	/** Start on pointerdown with no threshold: `onstart` fires at once and every move counts (click-to-position controls). */
+	immediate?: boolean;
 	onstart?: (event: PointerEvent) => void;
 	onmove: (delta: DragDelta) => void;
 	onend?: (delta: { dx: number; dy: number }) => void;
@@ -28,15 +30,19 @@ export const drag: Action<HTMLElement, DragOptions> = (node, initial) => {
 		const startY = down.clientY;
 		let started = false;
 		let select = '';
+		const start = () => {
+			started = true;
+			select = document.body.style.userSelect;
+			document.body.style.userSelect = 'none';
+			opts.onstart?.(down);
+		};
+		if (opts.immediate) start();
 		const move = (event: PointerEvent) => {
 			const dx = event.clientX - startX;
 			const dy = event.clientY - startY;
 			if (!started) {
 				if (Math.hypot(dx, dy) < (opts.threshold ?? 3)) return;
-				started = true;
-				select = document.body.style.userSelect;
-				document.body.style.userSelect = 'none';
-				opts.onstart?.(down);
+				start();
 			}
 			opts.onmove({ dx, dy, x: event.clientX, y: event.clientY, event });
 		};

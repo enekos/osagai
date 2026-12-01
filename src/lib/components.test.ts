@@ -29,6 +29,8 @@ import TopProgress from './components/feedback/TopProgress.svelte';
 import AvatarGroup from './components/display/AvatarGroup.svelte';
 import CommandPalette from './components/overlays/CommandPalette.svelte';
 import Segmented from './components/forms/Segmented.svelte';
+import Slider from './components/forms/Slider.svelte';
+import Rating from './components/forms/Rating.svelte';
 import SplitView from './components/layout/SplitView.svelte';
 import Progress from './components/display/Progress.svelte';
 import Meter from './components/display/Meter.svelte';
@@ -749,6 +751,101 @@ describe('Accordion', () => {
 		t.querySelectorAll<HTMLButtonElement>('.o-collapsible-head')[2]!.click();
 		flushSync();
 		expect(expanded(t)).toEqual(['true', 'false', 'true']);
+	});
+});
+
+describe('Slider', () => {
+	it('steps with arrows, PageUp/Down and Home/End, clamped to min and max', () => {
+		const changed: number[] = [];
+		const t = render(Slider, { value: 50, min: 0, max: 100, step: 5, label: 'Volume', onchange: (v: number) => changed.push(v) });
+		const thumb = t.querySelector<HTMLElement>('[role="slider"]')!;
+		expect(thumb.getAttribute('aria-valuenow')).toBe('50');
+		expect(thumb.getAttribute('aria-valuemin')).toBe('0');
+		key(thumb, 'ArrowRight');
+		expect(changed).toEqual([55]);
+		key(thumb, 'PageUp');
+		expect(changed).toEqual([55, 100]); // 10 × step, clamped
+		key(thumb, 'End');
+		expect(changed).toEqual([55, 100]); // already at max: no event
+		key(thumb, 'Home');
+		key(thumb, 'ArrowLeft');
+		expect(changed).toEqual([55, 100, 0]);
+		expect(thumb.getAttribute('aria-valuenow')).toBe('0');
+	});
+
+	it('snaps pointer drags to the step from the track position', () => {
+		const changed: number[] = [];
+		const t = render(Slider, { value: 0, min: 0, max: 100, step: 10, label: 'Volume', onchange: (v: number) => changed.push(v) });
+		const track = t.querySelector<HTMLElement>('.o-slider-track')!;
+		vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({ left: 100, width: 200, right: 300 } as DOMRect);
+		track.dispatchEvent(new PointerEvent('pointerdown', { clientX: 150, clientY: 5, bubbles: true })); // click-to-position: 25% → 30
+		flushSync();
+		expect(changed).toEqual([30]);
+		window.dispatchEvent(new PointerEvent('pointermove', { clientX: 260, clientY: 5 }));
+		flushSync();
+		expect(changed).toEqual([30, 80]);
+		window.dispatchEvent(new PointerEvent('pointerup', { clientX: 260, clientY: 5 }));
+	});
+
+	it('steps decimals without float dust and ignores keys when disabled', () => {
+		const t = render(Slider, { value: 0.2, min: 0, max: 1, step: 0.1, label: 'Opacity' });
+		const thumb = t.querySelector<HTMLElement>('[role="slider"]')!;
+		key(thumb, 'ArrowRight');
+		expect(thumb.getAttribute('aria-valuenow')).toBe('0.3');
+		const frozen = render(Slider, { value: 5, label: 'Volume', disabled: true });
+		const still = frozen.querySelector<HTMLElement>('[role="slider"]')!;
+		key(still, 'ArrowRight');
+		expect(still.getAttribute('aria-valuenow')).toBe('5');
+		expect(still.tabIndex).toBe(-1);
+	});
+});
+
+describe('Rating', () => {
+	it('is a radiogroup: arrows move and pick, never clear, Delete clears', () => {
+		const changed: (number | null)[] = [];
+		const t = render(Rating, { value: 2, label: 'Quality', onchange: (v: number | null) => changed.push(v) });
+		const stars = [...t.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+		expect(t.querySelector('[role="radiogroup"]')?.getAttribute('aria-label')).toBe('Quality');
+		expect(stars.map((s) => s.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+		expect(stars[1]!.getAttribute('aria-checked')).toBe('true');
+		stars[1]!.focus();
+		key(stars[1]!, 'ArrowRight');
+		expect(changed).toEqual([3]);
+		key(stars[2]!, 'ArrowRight');
+		expect(changed).toEqual([3, 4]);
+		key(stars[3]!, 'ArrowLeft'); // back onto the checked star: still a pick, not a clear
+		expect(changed).toEqual([3, 4, 3]);
+		key(stars[2]!, 'Delete');
+		expect(changed).toEqual([3, 4, 3, null]);
+	});
+
+	it('clears only on a real pointer click on the checked star', () => {
+		const changed: (number | null)[] = [];
+		const t = render(Rating, { value: 3, onchange: (v: number | null) => changed.push(v) });
+		const stars = [...t.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+		stars[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })); // detail 0: keyboard or scripted
+		flushSync();
+		expect(changed).toEqual([]);
+		stars[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(changed).toEqual([null]);
+		stars[4]!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+		expect(changed).toEqual([null, 5]);
+	});
+
+	it('previews on hover and renders a labelled image when readonly', () => {
+		const t = render(Rating, { value: 2 });
+		const stars = [...t.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+		stars[3]!.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+		flushSync();
+		expect(t.querySelectorAll('.o-on')).toHaveLength(4);
+		t.querySelector('[role="radiogroup"]')!.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+		flushSync();
+		expect(t.querySelectorAll('.o-on')).toHaveLength(2);
+		const img = render(Rating, { value: 3, readonly: true, label: 'Quality' });
+		expect(img.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Quality: 3 of 5 stars');
+		expect(img.querySelector('button')).toBeNull();
 	});
 });
 

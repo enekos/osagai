@@ -16,6 +16,7 @@ import { toOptions } from './utils/options.js';
 import { placeBox } from './utils/position.js';
 import { matchTypeahead, Typeahead } from './utils/typeahead.js';
 import { Selection } from './state/selection.svelte.js';
+import { Virtualizer } from './state/virtual.svelte.js';
 import { trapTab } from './utils/focus.js';
 import { drag } from './actions/drag.js';
 import { announce } from './utils/announce.js';
@@ -94,6 +95,48 @@ describe('announce', () => {
 		announce('3 rows selected');
 		await new Promise((r) => requestAnimationFrame(r));
 		expect(document.querySelector('[role="status"]')?.textContent).toBe('3 rows selected');
+	});
+});
+
+describe('virtualizer', () => {
+	it('windows a uniform list with overscan and keeps the scrollbar honest', () => {
+		const v = new Virtualizer(() => 100, { estimate: 30 });
+		v.viewport = 300;
+		expect(v.total).toBe(3000);
+		expect(v.start).toBe(0);
+		expect(v.end).toBe(14); // 10 rows fill 300px, +3 overscan, +1 boundary
+		expect(v.padStart).toBe(0);
+		expect(v.padEnd).toBe(3000 - 14 * 30);
+		v.scrollTop = 600;
+		expect(v.start).toBe(17); // row 20 at the top, -3 overscan
+		expect(v.end).toBe(34);
+		expect(v.padStart).toBe(17 * 30);
+	});
+
+	it('re-windows on measured heights', () => {
+		const v = new Virtualizer(() => 100, { estimate: 30, overscan: 0 });
+		v.viewport = 300;
+		v.measure(0, 60);
+		v.measure(1, 60);
+		expect(v.total).toBe(3060);
+		expect(v.offset(2)).toBe(120);
+		v.scrollTop = 120; // rows 0-1 now take 120px, so row 2 is at the top
+		expect(v.start).toBe(2);
+		v.measure(0, 0); // a zero measurement is ignored (hidden row, jsdom)
+		expect(v.offset(2)).toBe(120);
+	});
+
+	it('clamps to the edges and handles an empty list', () => {
+		const v = new Virtualizer(() => 5, { estimate: 30 });
+		v.viewport = 1000;
+		expect(v.start).toBe(0);
+		expect(v.end).toBe(5);
+		expect(v.padEnd).toBe(0);
+		const empty = new Virtualizer(() => 0, { estimate: 30 });
+		empty.viewport = 300;
+		expect(empty.total).toBe(0);
+		expect(empty.start).toBe(0);
+		expect(empty.end).toBe(0);
 	});
 });
 

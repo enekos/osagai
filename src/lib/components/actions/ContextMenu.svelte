@@ -3,10 +3,14 @@
 	import { setMenu } from '../../context/menu.js';
 	import { anchor } from '../../actions/anchor.js';
 	import { roving } from '../../actions/roving.js';
+	import { matchTypeahead, Typeahead } from '../../utils/typeahead.js';
+
+	const MENU_ITEM = '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])';
 
 	let { at = $bindable(null), children }: { at?: { x: number; y: number } | HTMLElement | null; children: Snippet } = $props();
 
 	let panel: HTMLDivElement | undefined = $state();
+	const typeahead = new Typeahead();
 	setMenu(() => close(true));
 
 	function close(refocus = false) {
@@ -17,7 +21,8 @@
 
 	$effect(() => {
 		if (!at) return;
-		panel?.querySelector<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])')?.focus({ preventScroll: true });
+		typeahead.reset();
+		panel?.querySelector<HTMLElement>(MENU_ITEM)?.focus({ preventScroll: true });
 		const key = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.preventDefault();
@@ -35,10 +40,21 @@
 			window.removeEventListener('scroll', scrolled, true);
 		};
 	});
+
+	function onkeydown(e: KeyboardEvent) {
+		const q = typeahead.key(e);
+		if (q === null) return;
+		e.preventDefault();
+		const list = panel ? [...panel.querySelectorAll<HTMLElement>(MENU_ITEM)] : [];
+		const at = list.indexOf(document.activeElement as HTMLElement);
+		// A growing query may stay on the current item; a fresh letter cycles past it.
+		const hit = matchTypeahead(list.map((el) => el.textContent ?? ''), q, q.length === 1 ? at + 1 : Math.max(at, 0));
+		if (hit >= 0) list[hit]?.focus();
+	}
 </script>
 
 {#if at}
-	<div class="o-context" bind:this={panel} role="menu" tabindex="-1" use:roving={{ selector: '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])', orientation: 'vertical' }} use:anchor={{ to: at, gap: at instanceof HTMLElement ? 4 : 0, onoutside: () => close() }}>
+	<div class="o-context" bind:this={panel} role="menu" tabindex="-1" {onkeydown} use:roving={{ selector: MENU_ITEM, orientation: 'vertical' }} use:anchor={{ to: at, gap: at instanceof HTMLElement ? 4 : 0, onoutside: () => close() }}>
 		{@render children()}
 	</div>
 {/if}

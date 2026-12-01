@@ -5,6 +5,9 @@
 	import { setMenu } from '../../context/menu.js';
 	import { anchor } from '../../actions/anchor.js';
 	import { roving } from '../../actions/roving.js';
+	import { matchTypeahead, Typeahead } from '../../utils/typeahead.js';
+
+	const MENU_ITEM = '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])';
 
 	interface TriggerProps { onclick: (e: MouseEvent) => void; onkeydown: (e: KeyboardEvent) => void; 'aria-haspopup': 'menu'; 'aria-expanded': boolean }
 
@@ -35,6 +38,7 @@
 	let root: HTMLSpanElement | undefined = $state();
 	let panel: HTMLDivElement | undefined = $state();
 	let focusLast = false;
+	const typeahead = new Typeahead();
 
 	function close(refocus = false) {
 		open = false;
@@ -43,11 +47,12 @@
 	setMenu(() => close(true));
 
 	function items(): HTMLElement[] {
-		return panel ? [...panel.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])')] : [];
+		return panel ? [...panel.querySelectorAll<HTMLElement>(MENU_ITEM)] : [];
 	}
 
 	function show(last = false) {
 		focusLast = last;
+		typeahead.reset();
 		open = true;
 	}
 
@@ -80,6 +85,14 @@
 			close(); // let focus move on; don't leave an orphaned open menu
 			return;
 		}
+		const q = typeahead.key(e);
+		if (q === null) return;
+		e.preventDefault();
+		const list = items();
+		const at = list.indexOf(document.activeElement as HTMLElement);
+		// A growing query may stay on the current item; a fresh letter cycles past it.
+		const hit = matchTypeahead(list.map((el) => el.textContent ?? ''), q, q.length === 1 ? at + 1 : Math.max(at, 0));
+		if (hit >= 0) list[hit]?.focus();
 	}
 
 	$effect(() => {
@@ -101,7 +114,7 @@
 		{/if}
 	{/if}
 	{#if open}
-		<div class="o-menu" bind:this={panel} role="menu" tabindex="-1" style:min-width={width} {onkeydown} use:roving={{ selector: '[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])', orientation: 'vertical' }} use:anchor={{ to: root, align: align === 'right' ? 'end' : 'start', onoutside: () => close() }}>
+		<div class="o-menu" bind:this={panel} role="menu" tabindex="-1" style:min-width={width} {onkeydown} use:roving={{ selector: MENU_ITEM, orientation: 'vertical' }} use:anchor={{ to: root, align: align === 'right' ? 'end' : 'start', onoutside: () => close() }}>
 			{@render children()}
 		</div>
 	{/if}

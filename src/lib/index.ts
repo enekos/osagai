@@ -69,3 +69,4 @@ export { toast, type ToastAction, type ToastItem, type ToastKind, type ToastOpti
 export { shortcuts, keyboardBusy, type ShortcutMap, type ShortcutOptions } from './state/shortcuts.svelte.js';
 export { copy, copied, type CopyOptions } from './state/clipboard.svelte.js';
 export { formatKeys, isMac, matchKeys, parseKeys, spokenKeys, type Combo } from './utils/keys.js';
+export { matchTypeahead, Typeahead } from './utils/typeahead.js';

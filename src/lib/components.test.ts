@@ -312,6 +312,31 @@ describe('Menu', () => {
 		expect(external.querySelector('[role="menu"]')).not.toBeNull();
 		expect(document.activeElement?.textContent).toBe('One');
 	});
+
+	it('jumps to an item by typing, cycling on a repeated letter', () => {
+		vi.useFakeTimers();
+		try {
+			const labeled = createRawSnippet(() => ({ render: () => '<div><button role="menuitem">New file</button><button role="menuitem">New folder</button><button role="menuitem">Open</button></div>' }));
+			const t = render(Menu, { children: labeled });
+			key(t.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!, 'ArrowDown');
+			expect(document.activeElement?.textContent).toBe('New file');
+			key(document.activeElement!, 'o');
+			expect(document.activeElement?.textContent).toBe('Open');
+			vi.advanceTimersByTime(500);
+			key(document.activeElement!, 'n');
+			expect(document.activeElement?.textContent).toBe('New file');
+			key(document.activeElement!, 'n');
+			expect(document.activeElement?.textContent).toBe('New folder');
+			vi.advanceTimersByTime(500);
+			key(document.activeElement!, 'o');
+			key(document.activeElement!, 'p'); // a growing query stays on a match it already reached
+			expect(document.activeElement?.textContent).toBe('Open');
+			key(document.activeElement!, 'Backspace'); // non-printable keys are not typeahead
+			expect(document.activeElement?.textContent).toBe('Open');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });
 
 describe('ContextMenu', () => {

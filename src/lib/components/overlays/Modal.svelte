@@ -51,7 +51,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={open ? (e) => layer.keydown(e) : undefined} />
+<svelte:window onkeydown={open ? (e: KeyboardEvent) => layer.keydown(e) : undefined} />
 
 {#if open}
 	<div class="o-backdrop" role="presentation" onmousedown={(e) => { if (e.target === e.currentTarget) close(); }}>

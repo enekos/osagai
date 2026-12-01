@@ -25,7 +25,6 @@
 	});
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="o-accordion" class:o-framed={framed} use:roving={{ selector: '.o-collapsible-head:not(:disabled)', orientation: 'vertical', within: true }}>
 	{@render children()}
 </div>

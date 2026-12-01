@@ -24,7 +24,8 @@ export class Typeahead {
 		clearTimeout(this.#timer);
 		this.#timer = setTimeout(() => this.reset(), RESET_MS);
 		// A run of the same letter cycles through its matches instead of narrowing.
-		return this.#buffer.length > 1 && [...this.#buffer].every((c) => c === this.#buffer[0]) ? this.#buffer[0]! : this.#buffer;
+		const first = this.#buffer.charAt(0);
+		return this.#buffer.length > 1 && this.#buffer === first.repeat(this.#buffer.length) ? first : this.#buffer;
 	}
 
 	reset(): void {

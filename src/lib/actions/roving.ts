@@ -1,3 +1,5 @@
+import type { Action } from 'svelte/action';
+
 export interface RovingOptions {
 	/** Items to move through, found inside the node. Include the disabled filter, e.g. '[role="tab"]:not(:disabled)'. */
 	selector: string;
@@ -14,8 +16,8 @@ export interface RovingOptions {
 const DEFAULTS = { orientation: 'both', homeEnd: true, activate: false, within: false } as const;
 
 /** One Tab stop per group: arrow keys (and Home/End) move focus between the items matched by `selector`, wrapping at the ends. */
-export function roving(node: HTMLElement, options: RovingOptions) {
-	let opts = { ...DEFAULTS, ...options };
+export const roving: Action<HTMLElement, RovingOptions> = (node, initial) => {
+	let opts = { ...DEFAULTS, ...initial };
 
 	function onkeydown(e: KeyboardEvent) {
 		const horizontal = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && opts.orientation !== 'vertical';
@@ -37,11 +39,11 @@ export function roving(node: HTMLElement, options: RovingOptions) {
 
 	node.addEventListener('keydown', onkeydown);
 	return {
-		update(options: RovingOptions) {
-			opts = { ...DEFAULTS, ...options };
+		update(next: RovingOptions) {
+			opts = { ...DEFAULTS, ...next };
 		},
 		destroy() {
 			node.removeEventListener('keydown', onkeydown);
 		}
 	};
-}
+};

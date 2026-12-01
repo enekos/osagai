@@ -27,7 +27,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={open ? (e) => layer.keydown(e) : undefined} />
+<svelte:window onkeydown={open ? (e: KeyboardEvent) => layer.keydown(e) : undefined} />
 
 {#if open}
 	<div class="o-drawer" style:width="min({width}, 100vw)" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={panel}>

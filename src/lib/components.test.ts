@@ -29,6 +29,7 @@ import TopProgress from './components/feedback/TopProgress.svelte';
 import AvatarGroup from './components/display/AvatarGroup.svelte';
 import CommandPalette from './components/overlays/CommandPalette.svelte';
 import Segmented from './components/forms/Segmented.svelte';
+import SplitView from './components/layout/SplitView.svelte';
 import Progress from './components/display/Progress.svelte';
 import Meter from './components/display/Meter.svelte';
 import StackedBar from './components/display/StackedBar.svelte';
@@ -748,6 +749,39 @@ describe('Accordion', () => {
 		t.querySelectorAll<HTMLButtonElement>('.o-collapsible-head')[2]!.click();
 		flushSync();
 		expect(expanded(t)).toEqual(['true', 'false', 'true']);
+	});
+});
+
+describe('SplitView', () => {
+	const widths = (t: HTMLElement) => t.querySelector<HTMLElement>('.o-split')!.style.getPropertyValue('--o-split-aside');
+
+	it('has no divider unless resizable', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main') });
+		expect(t.querySelector('[role="separator"]')).toBeNull();
+	});
+
+	it('arrow-keys the divider, clamped to min', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main'), resizable: true, asideWidth: '300px', placement: 'end' });
+		const divider = t.querySelector<HTMLElement>('[role="separator"]')!;
+		expect(divider.getAttribute('aria-valuenow')).toBe('300');
+		key(divider, 'ArrowLeft'); // an end aside grows leftwards
+		expect(widths(t)).toBe('316px');
+		key(divider, 'ArrowRight');
+		expect(widths(t)).toBe('300px');
+		for (let i = 0; i < 30; i++) key(divider, 'ArrowRight');
+		expect(widths(t)).toBe('120px');
+	});
+
+	it('drags the divider from the container edge', () => {
+		const t = render(SplitView, { aside: text('Aside'), children: text('Main'), resizable: true, asideWidth: '300px' });
+		const root = t.querySelector<HTMLElement>('.o-split')!;
+		vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ right: 800, left: 0, width: 800 } as DOMRect);
+		const divider = t.querySelector<HTMLElement>('[role="separator"]')!;
+		divider.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, clientY: 10, bubbles: true }));
+		window.dispatchEvent(new PointerEvent('pointermove', { clientX: 560, clientY: 10 }));
+		flushSync();
+		expect(widths(t)).toBe('240px');
+		window.dispatchEvent(new PointerEvent('pointerup', { clientX: 560, clientY: 10 }));
 	});
 });
 

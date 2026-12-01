@@ -91,7 +91,7 @@
 		const list = items();
 		const at = list.indexOf(document.activeElement as HTMLElement);
 		// A growing query may stay on the current item; a fresh letter cycles past it.
-		const hit = matchTypeahead(list.map((el) => el.textContent ?? ''), q, q.length === 1 ? at + 1 : Math.max(at, 0));
+		const hit = matchTypeahead(list.map((el) => el.textContent), q, q.length === 1 ? at + 1 : Math.max(at, 0));
 		if (hit >= 0) list[hit]?.focus();
 	}
 

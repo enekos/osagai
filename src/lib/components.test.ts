@@ -17,6 +17,8 @@ import MenuItem from './components/actions/MenuItem.svelte';
 import Select from './components/forms/Select.svelte';
 import Tabs from './components/forms/Tabs.svelte';
 import Overlays from './components/overlays/Overlays.svelte';
+import Modal from './components/overlays/Modal.svelte';
+import Drawer from './components/overlays/Drawer.svelte';
 import Popover from './components/overlays/Popover.svelte';
 import Collapsible from './components/layout/Collapsible.svelte';
 import AccordionFixture from './accordion.test.svelte';
@@ -675,6 +677,35 @@ describe('Popover', () => {
 		expect(t.querySelector('[role="dialog"]')).not.toBeNull();
 		pointerdown(document.body);
 		expect(t.querySelector('[role="dialog"]')).toBeNull();
+	});
+});
+
+describe('Modal', () => {
+	it('locks scroll while open, closes on Escape and restores focus', async () => {
+		const trigger = document.createElement('button');
+		document.body.appendChild(trigger);
+		trigger.focus();
+		const t = render(Modal, { open: true, title: 'Confirm', children: text('Are you sure?') });
+		expect(document.body.style.overflow).toBe('hidden');
+		await new Promise((r) => requestAnimationFrame(r));
+		expect(t.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
+		key(document.body, 'Escape');
+		expect(t.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.body.style.overflow).toBe('');
+		expect(document.activeElement).toBe(trigger);
+	});
+
+	it('hands Escape to the topmost layer when a Modal opens over a Drawer', () => {
+		const d = render(Drawer, { open: true, title: 'Filters', children: text('Drawer body') });
+		const m = render(Modal, { open: true, title: 'Confirm', children: text('Modal body') });
+		expect(document.body.style.overflow).toBe('hidden');
+		key(document.body, 'Escape');
+		expect(m.querySelector('[role="dialog"]')).toBeNull();
+		expect(d.querySelector('[role="dialog"]')).not.toBeNull();
+		expect(document.body.style.overflow).toBe('hidden'); // still locked: the drawer is open
+		key(document.body, 'Escape');
+		expect(d.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.body.style.overflow).toBe('');
 	});
 });
 

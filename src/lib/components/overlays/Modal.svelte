@@ -1,12 +1,11 @@
 <script module lang="ts">
-	const stack: symbol[] = [];
 	const SIZES = { sm: '440px', md: '560px', lg: '720px', xl: '960px' } as const;
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../display/Icon.svelte';
-	import { trapTab } from '../../utils/focus.js';
+	import { Layer } from '../../utils/layer.js';
 
 	let {
 		open = $bindable(false),
@@ -30,7 +29,6 @@
 		headerActions?: Snippet;
 	} = $props();
 
-	const me = Symbol('modal');
 	const uid = $props.id();
 	const titleId = `o-modal-${uid}`;
 	let panel: HTMLDivElement | undefined = $state();
@@ -41,36 +39,19 @@
 		onclose?.();
 	}
 
-	function onkeydown(e: KeyboardEvent) {
-		if (stack.at(-1) !== me) return;
-		if (e.key === 'Escape') {
-			e.stopPropagation();
-			close();
-			return;
-		}
-		if (e.key === 'Tab' && panel) trapTab(e, panel);
-	}
+	const layer = new Layer({
+		panel: () => panel,
+		onescape: close,
+		initialFocus: (p) => p.querySelector<HTMLElement>('[autofocus], .o-modal-body :is(input, select, textarea):not([disabled])')
+	});
 
 	$effect(() => {
 		if (!open) return;
-		const before = document.activeElement as HTMLElement | null;
-		stack.push(me);
-		const overflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
-		requestAnimationFrame(() => {
-			if (!panel || panel.contains(document.activeElement)) return;
-			const target = panel.querySelector<HTMLElement>('[autofocus], .o-modal-body :is(input, select, textarea):not([disabled])') ?? panel;
-			target.focus();
-		});
-		return () => {
-			stack.splice(stack.indexOf(me), 1);
-			if (stack.length === 0) document.body.style.overflow = overflow;
-			before?.focus();
-		};
+		return layer.show();
 	});
 </script>
 
-<svelte:window onkeydown={open ? onkeydown : undefined} />
+<svelte:window onkeydown={open ? (e) => layer.keydown(e) : undefined} />
 
 {#if open}
 	<div class="o-backdrop" role="presentation" onmousedown={(e) => { if (e.target === e.currentTarget) close(); }}>

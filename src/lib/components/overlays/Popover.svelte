@@ -4,6 +4,7 @@
 	import type { IconName } from '../../utils/icons.js';
 	import { anchor } from '../../actions/anchor.js';
 	import { focusables } from '../../utils/focus.js';
+	import { Layer } from '../../utils/layer.js';
 	import type { Side } from '../../utils/position.js';
 
 	interface TriggerProps { onclick: (e: MouseEvent) => void; 'aria-haspopup': 'dialog'; 'aria-expanded': boolean; 'aria-controls': string }
@@ -68,12 +69,10 @@
 		}
 	};
 
+	// Non-modal: no scroll lock, no trap, no focus restore — but Escape still respects the layer stack.
+	const layer = new Layer({ panel: () => panel, scrollLock: false, trap: false, restoreFocus: false, onescape: () => close(true) });
+
 	function onkeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
-			e.stopPropagation();
-			close(true);
-			return;
-		}
 		if (e.key === 'Tab') {
 			// Non-modal dialog: Tab moves focus onward through the page instead of trapping (APG).
 			e.preventDefault();
@@ -83,13 +82,17 @@
 			const all = focusables(document.body).filter((el) => !panel?.contains(el));
 			const next = all[all.indexOf(t) + (e.shiftKey ? -1 : 1)];
 			(next ?? t).focus();
+			return;
 		}
+		layer.keydown(e);
 	}
 
 	$effect(() => {
 		if (!open || !panel) return;
+		const hide = layer.show();
 		const target = panel.querySelector<HTMLElement>('[autofocus], :is(input, select, textarea, button):not([disabled]), a[href]') ?? panel;
 		target.focus();
+		return hide;
 	});
 </script>
 

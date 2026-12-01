@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../display/Icon.svelte';
-	import { trapTab } from '../../utils/focus.js';
+	import { Layer } from '../../utils/layer.js';
 
 	let {
 		open = $bindable(false),
@@ -18,31 +18,16 @@
 		open = false;
 		onclose?.();
 	}
-	function onkeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
-			if (!document.querySelector('.o-modal')) close();
-			return;
-		}
-		if (e.key === 'Tab' && panel) trapTab(e, panel);
-	}
+
+	const layer = new Layer({ panel: () => panel, onescape: close });
 
 	$effect(() => {
 		if (!open) return;
-		const before = document.activeElement as HTMLElement | null;
-		const overflow = document.body.style.overflow; // aria-modal: lock background scroll like Modal
-		document.body.style.overflow = 'hidden';
-		requestAnimationFrame(() => {
-			if (!panel || panel.contains(document.activeElement)) return;
-			(panel.querySelector<HTMLElement>('[autofocus]') ?? panel).focus();
-		});
-		return () => {
-			document.body.style.overflow = overflow;
-			before?.focus();
-		};
+		return layer.show();
 	});
 </script>
 
-<svelte:window onkeydown={open ? onkeydown : undefined} />
+<svelte:window onkeydown={open ? (e) => layer.keydown(e) : undefined} />
 
 {#if open}
 	<div class="o-drawer" style:width="min({width}, 100vw)" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={panel}>

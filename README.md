@@ -77,10 +77,10 @@ Import the theme once, add the base styles if you want element defaults and util
 | `Segmented` | a segmented control that picks a value | `bind:value`, `options` (same shapes as `Select`, plus `icon`), `label`, `size`, `block`, `disabled`, `onchange`. It is a `radiogroup`, not tabs: use it for a filter or a view mode, and `Tabs` when the choice swaps a panel. One tab stop; arrow keys move and pick, disabled options are skipped. |
 | `Dropzone` | file drop + click to choose | `onfiles(files)`, `accept`, `multiple`, `busy`, `title`, `hint` |
 | `Chip` | a small toggle or insert button | `selected`, `mono` |
-| `Menu` `MenuItem` `MenuSeparator` | a dropdown that owns its open state | `icon`/`text`/`label` for the default trigger, or a `trigger(props)` snippet to spread on your own button. Opening focuses the first item; Arrow Up opens at the last item. Arrow keys, Home/End, Escape and click-outside all work. Items take `icon`, `danger`, `checked`, `href`, `hint`, and close the menu when clicked. |
-| `ContextMenu` | a menu at a point or under an element | `bind:at={{ x, y } \| element \| null}`, with `MenuItem` children. It closes on Escape, on a click outside and on scroll. |
-| `Modal` | a dialog | `bind:open`, `title`, `size` sm·md·lg·xl or `width`, `footer` and `headerActions` snippets, `dismissible`, `onclose`. It focuses its first field, traps Tab inside the dialog, restores focus on close, locks scroll, and lets Escape close only the top dialog. |
-| `Drawer` | a side panel | `bind:open`, `title`, `width`, `actions` snippet. Same focus handling as `Modal`: `role="dialog"`, initial focus, a Tab trap and focus restore on close. |
+| `Menu` `MenuItem` `MenuSeparator` | a dropdown that owns its open state | `icon`/`text`/`label` for the default trigger, or a `trigger(props)` snippet to spread on your own button. Opening focuses the first item; Arrow Up opens at the last item. Arrow keys, Home/End, type-to-jump, Escape and click-outside all work. Items take `icon`, `danger`, `checked`, `href`, `hint`, and close the menu when clicked. |
+| `ContextMenu` | a menu at a point or under an element | `bind:at={{ x, y } \| element \| null}`, with `MenuItem` children. Arrow keys and type-to-jump move between items. It closes on Escape, on a click outside and on scroll. |
+| `Modal` | a dialog | `bind:open`, `title`, `size` sm·md·lg·xl or `width`, `footer` and `headerActions` snippets, `dismissible`, `onclose`. It focuses its first field, traps Tab inside the dialog, restores focus on close, locks scroll, and lets Escape close only the top overlay — `Modal`, `Drawer` and `Popover` share one stack, so they nest correctly. |
+| `Drawer` | a side panel | `bind:open`, `title`, `width`, `actions` snippet. Same focus handling as `Modal`: `role="dialog"`, initial focus, a Tab trap, scroll lock and focus restore on close, all through the shared overlay stack. |
 | `Page` | the page frame and header | `title`/`description` (string or snippet), `back={{ href, label }}`, `eyebrow`, `actions` snippet, `width` |
 | `Card` | a bordered surface | `title`, `description`, `actions` snippet, `padding` none·sm·md, `tone` soft·danger·accent |
 | `Tile` | a card that is a link or a button | `title`, `icon`, `description`, `href` or `onclick`, `dashed`, `accent`, `aside` snippet, children as meta text. The title is a stretched link, so controls in `aside` stay clickable. |
@@ -88,7 +88,7 @@ Import the theme once, add the base styles if you want element defaults and util
 | `Breadcrumbs` | a path trail | `items` (`{ label, href? }[]`), `separator` (default `/`), `mono`, `label` (the nav's `aria-label`), a `root` snippet drawn before the first item. Every crumb except the last is a link, and the last gets `aria-current="page"`. It uses margins instead of flex `gap`, so it lays out on old Safari too. |
 | `CodeView` | line-numbered code | `text` (plain, escaped for you) or `lines` (one already-escaped HTML string per line, from a highlighter), `start`, `numbers`, `wrap` (soft wrap, on by default), `anchor` (line id prefix, `L` by default, so `#L12` links and highlights a line; `''` for none). Spans with class `c`, `s` and `k` are set as comment (italic), string (softer) and keyword (bold), which still reads in greyscale. The whole file is one `{@html}` write. |
 | `Prose` | typography for rendered markdown | `html` (trusted, already sanitised) or children, `serif` (a book face for long reads), `size` sm·md·lg. It styles headings, lists, quotes, tables, code blocks, images and `details`, and fades in heading `.anchor` links on hover. |
-| `Popover` | a small dialog anchored to a trigger, for a filter panel or an inline form | `bind:open`, `title` (its `aria-label` and a header), `side` bottom·top, `align` start·end, `width`; the default trigger takes `text`/`icon`/`label`/`variant`/`size` like `Menu`, or pass a `trigger(props)` snippet. `children` gets `{ close }`. It focuses its first field, traps Tab, closes on Escape (refocusing the trigger) and on a click outside. |
+| `Popover` | a small dialog anchored to a trigger, for a filter panel or an inline form | `bind:open`, `title` (its `aria-label` and a header), `side` bottom·top, `align` start·end, `width`; the default trigger takes `text`/`icon`/`label`/`variant`/`size` like `Menu`, or pass a `trigger(props)` snippet. `children` gets `{ close }`. It focuses its first field, moves Tab on through the page (non-modal, per APG), closes on Escape (refocusing the trigger, and only when it is the top overlay) and on a click outside. |
 | `Collapsible` | a disclosure: a header button that shows and hides a region | `bind:open`, `title` (string or snippet), `hint` (right-aligned meta text), `disabled`, `ontoggle`, an `aside` snippet for controls beside the header. The region animates its height and is `inert` while closed. |
 | `Accordion` | a stack of `Collapsible`s | `multiple` (default: one open at a time), `framed` (default: bordered, with dividers). Up/Down/Home/End move between headers. A child's `open` sets the initial state. |
 | `SelectionBar` | a floating toolbar for bulk actions on a selection | `count` (hidden at 0), `onclear`, `noun` (`['row', 'rows']`), `hint`, `label`; children are the actions. Escape clears unless focus is in a field or an overlay, and the count is announced politely. |
@@ -96,7 +96,7 @@ Import the theme once, add the base styles if you want element defaults and util
 | `DescriptionList` | key/value rows (`<dl>`) | `items` (`{ term, value, hint?, mono?, key? }[]`), `layout` inline·stacked, `termWidth`, `empty` (default `—` for a null or empty value), a `value(item)` snippet for custom cells. Inline rows stack on phones. |
 | `TopProgress` | a thin bar at the top of the viewport while something loads | `active`, `delay` (150ms, so a quick navigation never flashes). With SvelteKit: `<TopProgress active={!!navigating.to} />`. |
 | `AvatarGroup` | overlapping avatars | `names`, `max` (4; the last slot becomes `+N` with the rest in its title), `size`, `label`. |
-| `SplitView` | a main column with a side column | an `aside` snippet, `placement` end·start, `asideWidth` (320px), `gap` (24px), `sticky`. It becomes one column at phone width, with the aside after the main content. |
+| `SplitView` | a main column with a side column | an `aside` snippet, `placement` end·start, `bind:asideWidth` (320px), `gap` (24px), `sticky`, `resizable` + `min` (120px). With `resizable` a divider between the panels drags (pointer) and arrow-keys (16px a step) the aside width, clamped so the main column keeps at least `min`; it is a `role="separator"` with `aria-valuenow`. One column at phone width, with the aside after the main content. |
 | `CommandPalette` | a ⌘K launcher | `commands` (`{ id, title, group?, subtitle?, icon?, keywords?, keys?, href?, run? }[]`), `bind:open`, `hotkey` (`mod+k`; `null` to open it yourself), `placeholder`, `empty`, `label`, `ask` (`{ label, run(query) }` adds an "Ask" row for free text), `onselect`. Groups keep their first-seen order; typing ranks a title prefix over a word start over a substring over a keyword over a subsequence (`scoreCommand` is exported). Arrows move, Enter runs, Escape closes and restores focus. An `href` is followed with a real anchor click, so SvelteKit routes it client-side. |
 | `Progress` | a progress bar or ring | `value` (`null` = indeterminate), `max`, `label` (required: its accessible name), `shape` bar·ring, `size` sm·md·lg, `tone` accent·ok·warn·danger·ink, `showValue`. |
 | `Meter` | a gauge for a value in a known range | `value`, `min`, `max`, `label`, `shape`, `size`, `showValue`, `valueText`, `target` (a marker on the bar). With `low`/`high`/`optimum` it picks its tone like `<meter>`: ok in the optimum's region, warn one region away, danger two away. `tone` overrides. |
@@ -251,6 +251,70 @@ It opens after a short hover (350ms) or on keyboard focus, flips to the side wit
 
 `placeBox(anchor, panel, viewport, options)` is the pure function behind it. `ListCursor` is the keyboard half: `active`, `index` (clamped to the current length, `-1` when empty), `move`, `to`, and `keydown(e, pick)`, which handles the arrows and Enter (plus Home/End with `homeEnd: true`) and returns whether it used the key.
 
+## Behaviors
+
+The interactions the components share are exported, so a custom control gets the same keyboard and pointer behavior as the kit's own.
+
+### `use:roving` — one Tab stop per group
+
+`Tabs`, `Segmented`, `Choice`, `Menu`, `ContextMenu` and `Accordion` all move focus with this action. Put it on the container and point `selector` at the items, including your disabled filter:
+
+```svelte
+<div role="toolbar" use:roving={{ selector: 'button:not(:disabled)', orientation: 'horizontal' }}>
+```
+
+- `orientation` is `both` (default), `horizontal` or `vertical`; movement wraps at the ends.
+- `homeEnd: false` turns off Home/End. `activate: true` clicks the item after focusing it, so selection follows focus. `within: true` only moves when focus is already on an item.
+
+### `Typeahead` + `matchTypeahead` — type-to-jump
+
+`Menu` and `ContextMenu` jump to an item as you type its name. For your own list, feed keydowns to a `Typeahead` and match its query against your labels:
+
+```ts
+const typeahead = new Typeahead();
+function onkeydown(e: KeyboardEvent) {
+	const q = typeahead.key(e);            // null for shortcuts, IME input and a lone space
+	if (q === null) return;
+	e.preventDefault();
+	const hit = matchTypeahead(labels, q, q.length === 1 ? at + 1 : Math.max(at, 0));
+	if (hit >= 0) focusItem(hit);
+}
+```
+
+The query resets after 500ms of pause, and a run of one letter stays a single letter, so `n` `n` cycles through the items starting with "n". Search from the current item for a growing query (it may still match) and from the next one for a fresh letter (so repeats cycle). `ListCursor` pairs with it for an activedescendant list: `cursor.to(matchTypeahead(labels, q))`.
+
+### `use:drag` — pointer drags
+
+The pointer half of `SplitView`'s divider. It reports from the drag start, not per event, and a press that never crosses `threshold` (3px) stays a click:
+
+```svelte
+<div use:drag={{ onmove: ({ dx, dy, x, y }) => move(dx, dy), onstart: () => (dragging = true), onend: () => (dragging = false) }} />
+```
+
+While a drag runs, text selection is suppressed and `pointermove`/`pointerup` are tracked on `window`, so the pointer may leave the element. Keyboard fallbacks belong to the consumer — see `SplitView`'s divider for the pattern.
+
+### `Layer` — overlays that nest correctly
+
+`Modal`, `Drawer` and `Popover` share one layer stack: Escape reaches only the top layer, the scroll lock survives nesting, and focus returns where it was. A custom overlay joins with one effect:
+
+```ts
+const layer = new Layer({ panel: () => panel, onescape: () => (open = false) });
+$effect(() => {
+	if (!open) return;
+	return layer.show();   // stack + scroll lock + initial focus; the cleanup undoes it
+});
+```
+
+```svelte
+<svelte:window onkeydown={open ? (e: KeyboardEvent) => layer.keydown(e) : undefined} />
+```
+
+`layer.keydown` closes on Escape when topmost and traps Tab. Options: `scrollLock` (default true), `trap` (default true), `restoreFocus` (default true), `initialFocus(panel)` (default: `[autofocus]`, else the panel). A non-modal overlay passes `scrollLock: false, trap: false, restoreFocus: false` and still gets Escape ordering.
+
+### `announce()` — say it to screen readers
+
+`announce('3 rows selected')` writes to a shared polite live region. Use it for state changes that have no element of their own — a selection count, a drag result. Toasts and `SelectionBar` already announce themselves.
+
 ## Theming
 
 Override any `--o-*` variable on `:root`, or on any element if you want to scope it:
@@ -279,10 +343,10 @@ src/lib/
     feedback/   Notice, Empty, Spinner, Skeleton, QueryError, TopProgress
     display/    Badge, Stat, Avatar, AvatarGroup, Kbd, Icon, CodeView, Prose, DescriptionList, Progress, Meter, StackedBar
     navigation/ Breadcrumbs
-  actions/      anchor, tooltip
+  actions/      anchor, tooltip, roving, drag
   state/        toast, dialog, tooltip, task, query, draft, cursor, shortcuts, clipboard (runes, .svelte.ts)
   context/      field, menu and accordion context keys
-  utils/        icons, options, errors, position, focus, keys
+  utils/        icons, options, errors, position, focus, keys, typeahead, layer, announce
   styles/       theme.css, base.css
 ```
 

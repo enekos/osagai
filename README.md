@@ -69,7 +69,9 @@ Import the theme once, add the base styles if you want element defaults and util
 | `NumberInput` | a numeric field with − / + steppers | `bind:value` (a `number` or `null` — an empty field is `null`), `min`, `max`, `step` (default 1), `size`, `steppers`, `disabled`, `onchange`, `bind:element`. It is a `spinbutton`: ArrowUp/Down step (Shift ×10), Enter or blur commits and clamps, Escape reverts. A comma counts as the decimal separator (`3,14` → `3.14`, for eu/es keyboards); hex, exponents and ambiguous text like `1,234.56` keep the last value. Bounds clamp on commit only, decimal steps round to `step` precision, and there are no native spinners or scroll hijack; with a negative `min` the full keyboard replaces the decimal one so a minus key exists. `name`, `readonly` and other attributes pass through, and your own `oninput`/`onkeydown`/`onfocus`/`onblur` still fire. |
 | `Select` | a native select | `options` accepts `['a', 'b']`, `[['a', 'Label A']]` or `[{ value, label, disabled }]`, and values keep their type (`true`, `3`, `null`). Also `placeholder` (a `null` option) and `size`. Children can still be raw `<option>`s. |
 | `Combobox` | a text input that filters a list of options | `bind:value`, `options` (same shapes as `Select`), `placeholder`, `empty` (the no-match text), `size`, `label`, `onchange`. Arrow keys move, Enter picks, Escape closes and keeps the old value. |
-| `Listbox` | the option list behind `Combobox`, for building your own | `items`, `bind:active`, `onpick(item, index)`, an `item(item, { index, active })` snippet, an `empty` snippet, `id`. Each option's id is `` `${id}-${index}` ``, so the input that owns the keyboard can point `aria-activedescendant` at it. Options pick on mousedown, so the input keeps focus. |
+| `Listbox` | the option list behind `Combobox`, for building your own | `items`, `bind:active`, `onpick(item, index)`, an `item(item, { index, active })` snippet, an `empty` snippet, `id`. Each option's id is `` `${id}-${index}` ``, so the input that owns the keyboard can point `aria-activedescendant` at it. Options pick on mousedown, so the input keeps focus. Pass `selection` (a `Selection`) for multi-select: clicks pick/toggle/range and the list turns `aria-multiselectable`. |
+| `Slider` | a value on a track | `bind:value`, `min` (0), `max` (100), `step` (1), `label` (required: its accessible name), `size`, `disabled`, `onchange`. Drag anywhere on the track (click positions at once), or use the keyboard: arrows step, PageUp/Down step ×10, Home/End go to the ends. It is a `role="slider"` with `aria-valuenow`, and steps snap without float dust. |
+| `Rating` | stars, read-only or editable | `bind:value` (`number \| null`), `max` (5), `label`, `readonly`, `size`, `onchange`. Editable is a `radiogroup` on the roving action: arrows move and pick (never clear), Delete clears, and a real pointer click on the checked star clears too. Hover previews the value. `readonly` renders one labelled image. |
 | `DatePicker` | a button that opens a month calendar | `bind:value` (an ISO `YYYY-MM-DD` string or `null`), `min`, `max`, `placeholder`, `size`, `label`, `locale`, `format` (`Intl.DateTimeFormatOptions` for the button text), `weekStart` (0 = Sunday, 1 = Monday, the default), `clearable`, `name` (adds a hidden input for plain forms), `onchange`. Arrow keys move by day and week, Home/End to the week's ends, PageUp/PageDown by month (with Shift by year), Enter picks, Escape closes and refocuses the button. Days outside `min`/`max` are disabled and the cursor never lands on them. Dates are calendar dates, so there is no time zone to get wrong. |
 | `Checkbox` `Switch` `RadioGroup` | choices | `bind:checked` (undefined is fine), `label`, `hint`; `RadioGroup` takes `bind:value` + `options` |
 | `Choice` | a radio group drawn as cards | `bind:value`, `options` (same shapes as `Select`, plus `description` and `icon`), `columns`, `label`, `onchange`. Arrow keys move and pick, disabled options are skipped. |
@@ -84,14 +86,14 @@ Import the theme once, add the base styles if you want element defaults and util
 | `Page` | the page frame and header | `title`/`description` (string or snippet), `back={{ href, label }}`, `eyebrow`, `actions` snippet, `width` |
 | `Card` | a bordered surface | `title`, `description`, `actions` snippet, `padding` none·sm·md, `tone` soft·danger·accent |
 | `Tile` | a card that is a link or a button | `title`, `icon`, `description`, `href` or `onclick`, `dashed`, `accent`, `aside` snippet, children as meta text. The title is a stretched link, so controls in `aside` stay clickable. |
-| `Table` | a styled `<table>` you fill with `thead`/`tbody` | `framed`, `compact`, `sticky`, `maxHeight`, `minWidth`, `scroll`. Cell classes `num`, `mono`, `actions` and `empty`, and row class `dim`, are styled. |
+| `Table` | a styled `<table>` you fill with `thead`/`tbody` | `framed`, `compact`, `sticky`, `maxHeight`, `minWidth`, `scroll`. Cell classes `num`, `mono`, `actions` and `empty`, and row class `dim`, are styled. Row selection and windowing stay yours — the `Selection` and `Virtualizer` recipes above wire them in a few lines. |
 | `Breadcrumbs` | a path trail | `items` (`{ label, href? }[]`), `separator` (default `/`), `mono`, `label` (the nav's `aria-label`), a `root` snippet drawn before the first item. Every crumb except the last is a link, and the last gets `aria-current="page"`. It uses margins instead of flex `gap`, so it lays out on old Safari too. |
 | `CodeView` | line-numbered code | `text` (plain, escaped for you) or `lines` (one already-escaped HTML string per line, from a highlighter), `start`, `numbers`, `wrap` (soft wrap, on by default), `anchor` (line id prefix, `L` by default, so `#L12` links and highlights a line; `''` for none). Spans with class `c`, `s` and `k` are set as comment (italic), string (softer) and keyword (bold), which still reads in greyscale. The whole file is one `{@html}` write. |
 | `Prose` | typography for rendered markdown | `html` (trusted, already sanitised) or children, `serif` (a book face for long reads), `size` sm·md·lg. It styles headings, lists, quotes, tables, code blocks, images and `details`, and fades in heading `.anchor` links on hover. |
 | `Popover` | a small dialog anchored to a trigger, for a filter panel or an inline form | `bind:open`, `title` (its `aria-label` and a header), `side` bottom·top, `align` start·end, `width`; the default trigger takes `text`/`icon`/`label`/`variant`/`size` like `Menu`, or pass a `trigger(props)` snippet. `children` gets `{ close }`. It focuses its first field, moves Tab on through the page (non-modal, per APG), closes on Escape (refocusing the trigger, and only when it is the top overlay) and on a click outside. |
 | `Collapsible` | a disclosure: a header button that shows and hides a region | `bind:open`, `title` (string or snippet), `hint` (right-aligned meta text), `disabled`, `ontoggle`, an `aside` snippet for controls beside the header. The region animates its height and is `inert` while closed. |
 | `Accordion` | a stack of `Collapsible`s | `multiple` (default: one open at a time), `framed` (default: bordered, with dividers). Up/Down/Home/End move between headers. A child's `open` sets the initial state. |
-| `SelectionBar` | a floating toolbar for bulk actions on a selection | `count` (hidden at 0), `onclear`, `noun` (`['row', 'rows']`), `hint`, `label`; children are the actions. Escape clears unless focus is in a field or an overlay, and the count is announced politely. |
+| `SelectionBar` | a floating toolbar for bulk actions on a selection | `selection` (a `Selection`: the bar shows its size and clears it), or `count` + `onclear` by hand; `noun` (`['row', 'rows']`), `hint`, `label`; children are the actions. Escape clears unless focus is in a field or an overlay, and the count is announced politely. |
 | `QueryError` | a load error with a Retry button | `query` (shows `query.error`, retries with `query.reload()`), or `error` + `onretry`; `title`, `compact`. Renders nothing while there is no error, so it can sit next to the content. |
 | `DescriptionList` | key/value rows (`<dl>`) | `items` (`{ term, value, hint?, mono?, key? }[]`), `layout` inline·stacked, `termWidth`, `empty` (default `—` for a null or empty value), a `value(item)` snippet for custom cells. Inline rows stack on phones. |
 | `TopProgress` | a thin bar at the top of the viewport while something loads | `active`, `delay` (150ms, so a quick navigation never flashes). With SvelteKit: `<TopProgress active={!!navigating.to} />`. |
@@ -315,6 +317,71 @@ $effect(() => {
 
 `announce('3 rows selected')` writes to a shared polite live region. Use it for state changes that have no element of their own — a selection count, a drag result. Toasts and `SelectionBar` already announce themselves.
 
+## Selection
+
+`Selection` is the multi-select model with file-manager semantics: a plain click picks one, Ctrl/⌘ toggles, Shift selects the range from the last plain click (the anchor), Ctrl+Shift adds the range. It is reactive, so templates read it directly, and one instance can drive a table, a `Listbox` and a `SelectionBar` at once:
+
+```svelte
+<script lang="ts">
+	import { Selection, SelectionBar, Table } from '@enekos/osagai';
+	let { rows } = $props();
+	const sel = new Selection(() => rows);
+</script>
+
+<Table framed>
+	<tbody>
+		{#each rows as row, i (row.id)}
+			<tr
+				aria-selected={sel.has(row)}
+				class:selected={sel.has(row)}
+				onclick={(e) => sel.click(row, i, e)}>
+				…
+			</tr>
+		{/each}
+	</tbody>
+</Table>
+
+<SelectionBar selection={sel} noun={['row', 'rows']}>
+	<Button size="sm" onclick={() => archive(sel.values)}>Archive</Button>
+</SelectionBar>
+```
+
+- `values` (the selected items, in click order), `size`, `empty`, `has(v)`, `set`, `clear`, and the interaction methods `pick`/`toggle`/`range`/`click` when you wire your own events.
+- Values compare by identity, so rows need stable references (fine for `$state` arrays and query results).
+- `Listbox` takes the same instance as its `selection` prop; `SelectionBar` shows `sel.size` and clears on Escape. `announce()` is there when a custom UI needs the count spoken.
+
+## Virtual lists
+
+`Virtualizer` windows a long list: you render `start`…`end` and two spacers, it keeps the scrollbar honest. Measured rows refine the estimate as they render.
+
+```svelte
+<script lang="ts">
+	import { Virtualizer } from '@enekos/osagai';
+	let { rows } = $props();
+	const v = new Virtualizer(() => rows.length, { estimate: 37 });
+</script>
+
+<div class="scroller" bind:clientHeight={v.viewport} onscroll={(e) => (v.scrollTop = e.currentTarget.scrollTop)}>
+	<table>
+		<tbody>
+			{#if v.padStart}<tr aria-hidden="true" style:height="{v.padStart}px"></tr>{/if}
+			{#each rows.slice(v.start, v.end) as row, i (row.id)}
+				<tr use:v.row={v.start + i}>…</tr>
+			{/each}
+			{#if v.padEnd}<tr aria-hidden="true" style:height="{v.padEnd}px"></tr>{/if}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.scroller { max-height: 70vh; overflow: auto; }
+</style>
+```
+
+- `estimate` is the row height before measuring; `overscan` (3) is how many extra rows render on each side.
+- `use:v.row={index}` measures a rendered row (`measure(index, px)` does it by hand). Spacer rows need no measuring — keep them out of `use:v.row`.
+- With `Table`, put the scroller styles on its wrapper or use your own markup as above; the class only needs the scroll event and the viewport height.
+
 ## Theming
 
 Override any `--o-*` variable on `:root`, or on any element if you want to scope it:
@@ -337,14 +404,14 @@ The tokens are: surfaces `--o-bg`, `--o-surface`, `--o-surface-2`, `--o-surface-
 src/lib/
   components/
     actions/    Button, Chip, Menu, MenuItem, MenuSeparator, ContextMenu, SelectionBar
-    forms/      Field, Input, Textarea, Select, Combobox, Listbox, DatePicker, Checkbox, Switch, RadioGroup, Choice, Tabs, Segmented, Dropzone
+    forms/      Field, Input, Textarea, Select, Combobox, Listbox, DatePicker, Checkbox, Switch, RadioGroup, Choice, Rating, Slider, Tabs, Segmented, Dropzone
     overlays/   Modal, Drawer, Popover, CommandPalette, Overlays
     layout/     Page, Card, Tile, Table, SplitView, Collapsible, Accordion
     feedback/   Notice, Empty, Spinner, Skeleton, QueryError, TopProgress
     display/    Badge, Stat, Avatar, AvatarGroup, Kbd, Icon, CodeView, Prose, DescriptionList, Progress, Meter, StackedBar
     navigation/ Breadcrumbs
   actions/      anchor, tooltip, roving, drag
-  state/        toast, dialog, tooltip, task, query, draft, cursor, shortcuts, clipboard (runes, .svelte.ts)
+  state/        toast, dialog, tooltip, task, query, draft, cursor, selection, virtual, shortcuts, clipboard (runes, .svelte.ts)
   context/      field, menu and accordion context keys
   utils/        icons, options, errors, position, focus, keys, typeahead, layer, announce
   styles/       theme.css, base.css

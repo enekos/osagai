@@ -25,9 +25,15 @@
 
 	const span = $derived(max - min);
 	const at = $derived(span > 0 ? Math.max(0, Math.min(1, (value - min) / span)) : 0);
-	const decimals = $derived((String(step).split('.')[1] ?? '').length);
+	function precision(n: number) {
+		const [mantissa = '', exponent = '0'] = String(n).split('e');
+		return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent));
+	}
+	const decimals = $derived(Math.min(100, Math.max(precision(step), precision(min))));
 
 	function snap(raw: number): number {
+		if (raw <= min) return min;
+		if (raw >= max) return max;
 		const stepped = Math.round((raw - min) / step) * step + min;
 		return Math.max(min, Math.min(max, Number(stepped.toFixed(decimals))));
 	}
@@ -47,14 +53,18 @@
 	}
 
 	function onkeydown(e: KeyboardEvent) {
-		const big = step * 10;
+		const index = (value - min) / step;
+		const nearest = Math.round(index);
+		const tick = Math.abs(index - nearest) < Number.EPSILON * Math.max(1, Math.abs(index)) * 4 ? nearest : index;
+		const up = (count: number) => min + (Math.floor(tick) + count) * step;
+		const down = (count: number) => min + (Math.ceil(tick) - count) * step;
 		const moves: Partial<Record<string, () => number>> = {
-			ArrowLeft: () => value - step,
-			ArrowDown: () => value - step,
-			ArrowRight: () => value + step,
-			ArrowUp: () => value + step,
-			PageDown: () => value - big,
-			PageUp: () => value + big,
+			ArrowLeft: () => down(1),
+			ArrowDown: () => down(1),
+			ArrowRight: () => up(1),
+			ArrowUp: () => up(1),
+			PageDown: () => down(10),
+			PageUp: () => up(10),
 			Home: () => min,
 			End: () => max
 		};

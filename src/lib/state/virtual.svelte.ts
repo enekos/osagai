@@ -70,10 +70,19 @@ export class Virtualizer {
 	}
 
 	/** Svelte action form of `measure`: `<tr use:v.row={i}>`. */
-	row = (node: HTMLElement, index: number): { update: (index: number) => void } => {
-		const measure = (i: number) => this.measure(i, node.getBoundingClientRect().height);
-		measure(index);
-		return { update: measure };
+	row = (node: HTMLElement, index: number): { update: (next: number) => void; destroy: () => void } => {
+		let current = index;
+		const measure = () => this.measure(current, node.getBoundingClientRect().height);
+		measure();
+		const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+		observer?.observe(node, { box: 'border-box' });
+		return {
+			update(next) {
+				current = next;
+				measure();
+			},
+			destroy() { observer?.disconnect(); }
+		};
 	};
 
 	/** Last row whose top edge is at or above `y`. */

@@ -22,7 +22,7 @@
 	const layer = new Layer({ panel: () => panel, onescape: close });
 
 	$effect(() => {
-		if (!open) return;
+		if (!open || !panel) return;
 		return layer.show();
 	});
 </script>

@@ -1,6 +1,31 @@
 # Agent bridge — design spike
 
-Status: **design only**, no implementation yet. Decision record: thinking-os `decisions/osagai-agent-bridge.md`.
+Status: **experimental pilot** on the `@enekos/osagai/agent` subpath. The implemented surface below is deliberately small. The remaining sections describe the proposed wider design.
+
+## Using the pilot
+
+Create one bridge per page. Enroll a plain text or search Input and a Button with explicit labels. Mount the kit's Overlays once so a person can approve each button press.
+
+```svelte
+<script lang="ts">
+	import { Button, Input, Overlays } from '@enekos/osagai';
+	import { createBridge, changeSource } from '@enekos/osagai/agent';
+	const bridge = createBridge();
+	let name = $state('');
+	let saved = $state('');
+</script>
+
+<Input agent={bridge.input('Project name')} aria-label="Project name" bind:value={name}
+	onchange={(event) => console.log(event.currentTarget.value, changeSource(event))}/>
+<Button agent={bridge.button('Save project')} onclick={() => saved = name}>Save project</Button>
+<Overlays/>
+```
+
+`snapshot()` returns the enrolled controls in document order. `query({text?, kind?})` filters that list by label substring and component kind. Pass the returned ref to `act({steps})`. An input step takes `{ref, action: 'setValue', args: ['Atlas']}` and a button takes `{ref, action: 'press'}`. Results report `ok`, the number of completed steps, and an error on refusal. Refs expire when registration ends.
+
+An agent edit dispatches native input and change events. Existing Input handlers keep their native event, and NumberInput's existing value callback keeps its signature. `changeSource(event)` identifies a bridge event. Untagged events have no inferred source. NumberInput registration, label-based actions and model tool schemas are follow-up design work.
+
+Password inputs and fields marked for passwords, one-time codes, or credit-card autofill are omitted on every read and action. Changing an enrolled field’s type or autofill classification revokes its enrollment for that mount, including password reveal controls. Register only fields the application intends to expose. The bridge catalog contains only explicitly enrolled controls. The kit's confirmation buttons have no registrations, and each press checks that its original target is still available after the person decides.
 
 Let an agent read the osagai components on a page and use them — without screenshots or
 DOM scraping. The agent gets three tools, `snapshot`, `act` and `query`; components
@@ -16,7 +41,7 @@ alternative — components expose *named actions* (`setValue`, `clear`, `open`),
 agent reads a structured snapshot and calls those actions. Their benchmarks claim
 >2× speed at <½ cost vs screenshots. osagai is unusually well placed for this: one
 kit owns every control on the page, so the bridge can be a kit feature instead of a
-per-app retrofit. This doc designs it; nothing here is built.
+per-app retrofit. The following sections describe the broader proposal.
 
 ## What to take from ui-sdk, what to leave
 

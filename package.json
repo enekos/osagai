@@ -12,6 +12,10 @@
 			"svelte": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
+		"./agent": {
+			"types": "./dist/agent/index.d.ts",
+			"default": "./dist/agent/index.js"
+		},
 		"./styles/theme.css": "./dist/styles/theme.css",
 		"./styles/base.css": "./dist/styles/base.css"
 	},

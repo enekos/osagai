@@ -43,8 +43,8 @@ class Dialogs {
 
 	#next() {
 		const r = this.#queue.shift();
-		this.current = null;
-		if (r) queueMicrotask(() => this.#show(r));
+		if (r) this.#show(r);
+		else this.current = null;
 	}
 
 	confirm(options: ConfirmOptions | string): Promise<boolean> {

@@ -74,7 +74,9 @@
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Tab') {
-			// Non-modal dialog: Tab moves focus onward through the page instead of trapping (APG).
+			const controls = panel ? focusables(panel) : [];
+			const index = controls.indexOf(document.activeElement as HTMLElement);
+			if (index >= 0 && controls[index + (e.shiftKey ? -1 : 1)]) return;
 			e.preventDefault();
 			const t = triggerEl();
 			close();

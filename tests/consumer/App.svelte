@@ -1,6 +1,27 @@
 <script lang="ts">
-	import { Drawer, Modal, NumberInput, Popover, Selection, Slider, SplitView, Virtualizer } from '@enekos/osagai';
+	import { Button, Drawer, Input, Modal, NumberInput, Overlays, Popover, Selection, Slider, SplitView, Virtualizer } from '@enekos/osagai';
 	import '@enekos/osagai/styles/theme.css';
+	import { changeSource, createBridge } from '@enekos/osagai/agent';
+	const bridge = createBridge();
+	let project = $state('');
+	let source = $state('');
+	let submitted = $state(0);
+	let protectedField = $state(true);
+	let registered = $state(true);
+	let result = $state('');
+	function nativeChange(event: Event & {currentTarget: HTMLInputElement}) {
+		source = (changeSource(event) ?? 'untagged') + ':' + event.currentTarget.value;
+	}
+	async function press() {
+		const target = bridge.query({kind: 'button'})[0];
+		if (target) result = JSON.stringify(await bridge.act({ steps: [{ ref: target.ref, action: 'press' }] }));
+	}
+	async function fill() {
+		const target = bridge.query({text:'Project',kind:'input'})[0];
+		if (target) await bridge.act({steps:[{ref:target.ref, action:'setValue', args:['Atlas']}]});
+	}
+	let snapshot = $state('');
+
 	const scene = location.search.slice(1);
 	const rows = [{ id: 'alice' }, { id: 'bob' }];
 	const selection = new Selection(() => rows);
@@ -12,7 +33,19 @@
 	let modal = $state(false);
 </script>
 
-{#if scene === 'selection'}
+{#if scene === 'bridge'}
+	<Input agent={bridge.input('Project')} aria-label="Project" bind:value={project} onchange={nativeChange}/>
+	<Input agent={bridge.input('Private')} aria-label="Private" type={protectedField ? 'password' : 'text'} value="secret-fixture"/>
+	{#if registered}<Button agent={bridge.button('Submit project')} onclick={() => submitted++}>Submit project</Button>{/if}
+	<NumberInput onchange={(value: number | null) => lastCommit = value}/>
+	<button onclick={fill}>Agent fill</button><button onclick={press}>Agent press</button>
+	<button onclick={() => snapshot = JSON.stringify(bridge.snapshot())}>Read registry</button>
+	<button onclick={() => protectedField = !protectedField}>Change field type</button>
+	<button onclick={() => registered = false}>Unmount target</button>
+	<pre id="snapshot">{snapshot}</pre><output id="change">{project},{source}</output>
+	<output id="result">{result}</output><output id="submitted">{submitted}</output>
+	<Overlays/>
+{:else if scene === 'selection'}
 	{#each rows as row, i (row.id)}
 		<button onclick={(e) => selection.click(row, i, e)} aria-pressed={selection.has(row)}>{row.id}</button>
 	{/each}

@@ -22,9 +22,10 @@
 		class?: string;
 		children?: Snippet;
 	}
-	type Props = Common & ((Omit<HTMLButtonAttributes, 'children'> & { href?: undefined }) | (Omit<HTMLAnchorAttributes, 'children'> & { href: string }));
+	type Props = Common & ((Omit<HTMLButtonAttributes, 'children'> & { href?: undefined; agent?: (node: HTMLButtonElement) => () => void }) | (Omit<HTMLAnchorAttributes, 'children'> & { href: string; agent?: never }));
 
 	let {
+		agent,
 		variant = 'default',
 		danger = false,
 		size = 'md',
@@ -42,6 +43,9 @@
 		class: className = '',
 		...rest
 	}: Props = $props();
+
+	let element = $state<HTMLButtonElement>();
+	$effect(() => element && agent?.(element));
 
 	const iconSize = $derived(size === 'sm' ? 14 : 16);
 	const square = $derived(!children && (!!icon || loading));
@@ -61,6 +65,7 @@
 {:else}
 	{@const attrs = rest as HTMLButtonAttributes}
 	<button
+		bind:this={element}
 		{...attrs}
 		class={classes}
 		type={attrs.type ?? 'button'}

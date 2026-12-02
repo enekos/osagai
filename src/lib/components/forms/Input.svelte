@@ -9,11 +9,13 @@
 		bare = false,
 		id,
 		element = $bindable(),
+		agent,
 		class: className = '',
 		...rest
-	}: Omit<HTMLInputAttributes, 'size' | 'value'> & { value?: string | number | null; size?: 'md' | 'sm'; mono?: boolean; bare?: boolean; element?: HTMLInputElement } = $props();
+	}: Omit<HTMLInputAttributes, 'size' | 'value'> & { value?: string | number | null; size?: 'md' | 'sm'; mono?: boolean; bare?: boolean; element?: HTMLInputElement; agent?: (node: HTMLInputElement) => () => void } = $props();
 
 	const field = getField();
+	$effect(() => element && agent?.(element));
 </script>
 
 <input

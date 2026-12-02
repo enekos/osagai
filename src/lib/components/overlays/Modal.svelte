@@ -41,12 +41,13 @@
 
 	const layer = new Layer({
 		panel: () => panel,
+		surface: () => panel?.parentElement,
 		onescape: close,
 		initialFocus: (p) => p.querySelector<HTMLElement>('[autofocus], .o-modal-body :is(input, select, textarea):not([disabled])')
 	});
 
 	$effect(() => {
-		if (!open) return;
+		if (!open || !panel) return;
 		return layer.show();
 	});
 </script>

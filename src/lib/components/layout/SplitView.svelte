@@ -32,8 +32,12 @@
 
 	function setPx(px: number) {
 		const width = root?.clientWidth ?? 0;
-		const max = width > min * 2 ? width - min : Number.POSITIVE_INFINITY;
-		asideWidth = `${Math.round(Math.max(min, Math.min(px, max)))}px`;
+		const main = root?.querySelector('.o-split-main')?.getBoundingClientRect();
+		const asideBox = root?.querySelector('.o-split-aside')?.getBoundingClientRect();
+		const gapWidth = main && asideBox ? Math.max(0, main.left - asideBox.right, asideBox.left - main.right) : 0;
+		const available = width ? Math.max(0, width - gapWidth) : Infinity;
+		const lower = Math.min(min, available / 2);
+		asideWidth = `${Math.round(Math.max(lower, Math.min(px, available - lower)))}px`;
 	}
 
 	// ArrowRight moves the divider right: a start aside grows, an end aside shrinks.
@@ -44,10 +48,9 @@
 		setPx(asidePx() + step);
 	}
 
-	function ondrag({ x }: { x: number }) {
-		const rect = root?.getBoundingClientRect();
-		if (!rect) return;
-		setPx(placement === 'end' ? rect.right - x : x - rect.left);
+	let startWidth = 0;
+	function ondrag({ dx }: { dx: number }) {
+		setPx(startWidth + (placement === 'end' ? -dx : dx));
 	}
 </script>
 
@@ -63,7 +66,7 @@
 			aria-valuenow={Math.round(parseFloat(asideWidth)) || undefined}
 			tabindex="0"
 			{onkeydown}
-			use:drag={{ onmove: ondrag }}></div>
+			use:drag={{ onstart: () => { startWidth = asidePx(); }, onmove: ondrag }}></div>
 	{/if}
 	<aside class="o-split-aside">{@render aside()}</aside>
 </div>

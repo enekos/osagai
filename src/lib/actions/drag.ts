@@ -20,43 +20,53 @@ export interface DragOptions {
 	onend?: (delta: { dx: number; dy: number }) => void;
 }
 
+let selectionLocks = 0;
+let previousSelection = '';
+
 /** Pointer drag with capture-by-listener and a start threshold. Keyboard fallbacks belong to the consumer. */
 export const drag: Action<HTMLElement, DragOptions> = (node, initial) => {
 	let opts = initial;
+	let cancel: (() => void) | undefined;
 
 	function onpointerdown(down: PointerEvent) {
-		if (down.button !== 0) return;
+		if (down.button !== 0 || cancel) return;
 		const startX = down.clientX;
 		const startY = down.clientY;
 		let started = false;
-		let select = '';
 		const start = () => {
 			started = true;
-			select = document.body.style.userSelect;
+			if (selectionLocks++ === 0) previousSelection = document.body.style.userSelect;
 			document.body.style.userSelect = 'none';
 			opts.onstart?.(down);
 		};
-		if (opts.immediate) start();
 		const move = (event: PointerEvent) => {
+			if (event.pointerId !== down.pointerId) return;
 			const dx = event.clientX - startX;
 			const dy = event.clientY - startY;
 			if (!started) {
 				if (Math.hypot(dx, dy) < (opts.threshold ?? 3)) return;
 				start();
 			}
-			opts.onmove({ dx, dy, x: event.clientX, y: event.clientY, event });
+			if (cancel) opts.onmove({ dx, dy, x: event.clientX, y: event.clientY, event });
 		};
-		const up = (event: PointerEvent) => {
+		const cleanup = () => {
+			cancel = undefined;
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', up);
+			if (started && --selectionLocks === 0) document.body.style.userSelect = previousSelection;
+		};
+		const up = (event: PointerEvent) => {
+			if (event.pointerId !== down.pointerId) return;
+			cleanup();
 			if (!started) return;
-			document.body.style.userSelect = select;
 			opts.onend?.({ dx: event.clientX - startX, dy: event.clientY - startY });
 		};
+		cancel = cleanup;
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
+		if (opts.immediate) start();
 	}
 
 	node.addEventListener('pointerdown', onpointerdown);
@@ -66,6 +76,7 @@ export const drag: Action<HTMLElement, DragOptions> = (node, initial) => {
 		},
 		destroy() {
 			node.removeEventListener('pointerdown', onpointerdown);
+			cancel?.();
 		}
 	};
 };

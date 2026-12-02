@@ -10,13 +10,13 @@ export interface SelectionMods {
  * Values compare by identity, so rows need stable references.
  */
 export class Selection<T> {
-	values = $state<T[]>([]);
+	values = $state.raw<T[]>([]);
 	readonly #items: () => readonly T[];
 	#anchor: number | undefined;
 
 	constructor(items: () => readonly T[], initial: T[] = []) {
 		this.#items = items;
-		this.values = initial;
+		this.values = [...initial];
 	}
 
 	get size(): number {

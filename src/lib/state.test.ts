@@ -55,6 +55,26 @@ describe('focus trap', () => {
 });
 
 describe('drag', () => {
+	it('only tracks its own pointer and cancels an active drag on destroy', () => {
+		const el = document.createElement('div');
+		const onmove = vi.fn();
+		const onend = vi.fn();
+		const action = drag(el, { immediate: true, onmove, onend });
+		el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 }));
+		window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 2 }));
+		window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2 }));
+		expect(onmove).not.toHaveBeenCalled();
+		expect(onend).not.toHaveBeenCalled();
+		window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1 }));
+		expect(onmove).toHaveBeenCalledTimes(1);
+		action?.destroy?.();
+		expect(document.body.style.userSelect).toBe('');
+		window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1 }));
+		window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
+		expect(onmove).toHaveBeenCalledTimes(1);
+		expect(onend).not.toHaveBeenCalled();
+	});
+
 	const setup = (opts: Parameters<typeof drag>[1]) => {
 		const el = document.createElement('div');
 		document.body.appendChild(el);

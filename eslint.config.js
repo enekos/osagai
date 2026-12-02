@@ -6,7 +6,8 @@ import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
 export default defineConfig(
-	{ ignores: ['dist/', '.svelte-kit/', 'node_modules/'] },
+	// The consumer fixture resolves the packed library in test:consumer.
+	{ ignores: ['dist/', '.svelte-kit/', 'node_modules/', '.consumer.*/', 'tests/consumer/'] },
 
 	js.configs.recommended,
 	ts.configs.strictTypeChecked,

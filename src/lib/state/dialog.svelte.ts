@@ -29,9 +29,10 @@ class Dialogs {
 	busy = $state(false);
 	error = $state<string | null>(null);
 	readonly #queue: Request[] = [];
+	#advancing = false;
 
 	#enqueue(r: Request) {
-		if (this.current) this.#queue.push(r);
+		if (this.current || this.#advancing) this.#queue.push(r);
 		else this.#show(r);
 	}
 
@@ -43,8 +44,14 @@ class Dialogs {
 
 	#next() {
 		const r = this.#queue.shift();
-		if (r) this.#show(r);
-		else this.current = null;
+		this.current = null;
+		if (!r) return;
+		// Let the previous dialog unmount without letting a new caller overtake the queue.
+		this.#advancing = true;
+		queueMicrotask(() => {
+			this.#advancing = false;
+			this.#show(r);
+		});
 	}
 
 	confirm(options: ConfirmOptions | string): Promise<boolean> {

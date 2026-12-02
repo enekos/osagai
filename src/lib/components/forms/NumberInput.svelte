@@ -66,7 +66,8 @@
 
 	function commit() {
 		const n = parse(text);
-		if (n !== undefined) value = n === null ? null : clamp(n);
+		const lastValid = n === undefined ? value : n;
+		value = lastValid === null ? null : clamp(lastValid);
 		text = value === null ? '' : String(value);
 		if (value !== committed) {
 			committed = value ?? null;
@@ -138,6 +139,7 @@
 		{oninput}
 		{onkeydown}
 		onfocus={(e) => {
+			committed = value;
 			focused = true;
 			userFocus?.(e);
 		}}

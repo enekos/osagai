@@ -411,6 +411,21 @@ describe('Input', () => {
 });
 
 describe('NumberInput', () => {
+	it('commits a bounded value after an invalid suffix', () => {
+		const changed = vi.fn();
+		const input = render(NumberInput, { value: 5, max: 20, onchange: changed }).querySelector('input')!;
+		input.focus();
+		for (const text of ['42', '42x']) {
+			input.value = text;
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			flushSync();
+		}
+		input.blur();
+		flushSync();
+		expect(input.value).toBe('20');
+		expect(changed.mock.calls).toEqual([[20]]);
+	});
+
 	it('steps with arrows, shift and buttons, clamped to min and max', () => {
 		const changed: (number | null)[] = [];
 		const t = render(NumberInput, { value: 9, min: 0, max: 10, onchange: (v: number | null) => changed.push(v) });

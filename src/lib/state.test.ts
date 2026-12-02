@@ -256,6 +256,18 @@ describe('draft', () => {
 });
 
 describe('dialogs', () => {
+	it('preserves FIFO when a resolved request immediately opens another', async () => {
+		const first = confirm('first');
+		const third = first.then(() => confirm('third'));
+		const second = prompt('second');
+		await dialogs.accept();
+		expect(dialogs.current?.options.title).toBe('second');
+		await dialogs.accept('answer');
+		expect(dialogs.current?.options.title).toBe('third');
+		dialogs.dismiss();
+		await expect(Promise.all([first, second, third])).resolves.toEqual([true, 'answer', false]);
+	});
+
 	it('resolves confirm true on accept and false on dismiss', async () => {
 		const yes = confirm('Delete it?');
 		expect(dialogs.current?.options.title).toBe('Delete it?');

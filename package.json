@@ -1,6 +1,6 @@
 {
 	"name": "@enekos/osagai",
-	"version": "0.10.0",
+	"version": "0.10.1",
 	"description": "A small, dependency-free component kit for Svelte 5: buttons, fields, a date picker, breadcrumbs, a code view, prose styles, a command palette, menus, popovers, dialogs, accordions, a selection bar, progress bars and meters, toasts, tooltips, tables, an imperative confirm, query/task/draft helpers, keyboard shortcuts and clipboard copy, themed by CSS variables with light and dark built in.",
 	"license": "MIT",
 	"type": "module",

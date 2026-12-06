@@ -88,7 +88,7 @@ export class Layer {
 
 	/** Route a keydown from a window handler: Escape closes only the topmost layer, Tab stays trapped. */
 	keydown(e: KeyboardEvent): void {
-		if (!this.top) return;
+		if (!this.top || e.isComposing) return;
 		if (e.key === 'Escape') {
 			e.stopPropagation();
 			this.#opts.onescape();

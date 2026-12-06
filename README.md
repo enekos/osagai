@@ -41,6 +41,8 @@ pnpm add @enekos/osagai
 
 ## Setup
 
+Requires Svelte 5.20.0 or later in the 5.x series.
+
 Import the theme once, add the base styles if you want element defaults and utilities, and mount `<Overlays />` once. Toasts and dialogs render inside `<Overlays />`.
 
 ```svelte
@@ -73,7 +75,7 @@ Import the theme once, add the base styles if you want element defaults and util
 | `Slider` | a value on a track | `bind:value`, `min` (0), `max` (100), `step` (1), `label` (required: its accessible name), `size`, `disabled`, `onchange`. Drag anywhere on the track (click positions at once), or use the keyboard: arrows step, PageUp/Down step ×10, Home/End go to the ends. It is a `role="slider"` with `aria-valuenow`, and steps snap without float dust. |
 | `Rating` | stars, read-only or editable | `bind:value` (`number \| null`), `max` (5), `label`, `readonly`, `size`, `onchange`. Editable is a `radiogroup` on the roving action: arrows move and pick (never clear), Delete clears, and a real pointer click on the checked star clears too. Hover previews the value. `readonly` renders one labelled image. |
 | `DatePicker` | a button that opens a month calendar | `bind:value` (an ISO `YYYY-MM-DD` string or `null`), `min`, `max`, `placeholder`, `size`, `label`, `locale`, `format` (`Intl.DateTimeFormatOptions` for the button text), `weekStart` (0 = Sunday, 1 = Monday, the default), `clearable`, `name` (adds a hidden input for plain forms), `onchange`. Arrow keys move by day and week, Home/End to the week's ends, PageUp/PageDown by month (with Shift by year), Enter picks, Escape closes and refocuses the button. Days outside `min`/`max` are disabled and the cursor never lands on them. Dates are calendar dates, so there is no time zone to get wrong. |
-| `Checkbox` `Switch` `RadioGroup` | choices | `bind:checked` (undefined is fine), `label`, `hint`; `RadioGroup` takes `bind:value` + `options` |
+| `Checkbox` `Switch` `RadioGroup` | choices | `Checkbox` and `Switch` take `bind:checked`. Supply a `label` or wrap one control in a `Field` for its label, hint and error. `Checkbox` also takes its own `hint`. `RadioGroup` takes `label`, `bind:value` and `options`. A named group submits the selected option’s string value and retains its original type in the binding. |
 | `Choice` | a radio group drawn as cards | `bind:value`, `options` (same shapes as `Select`, plus `description` and `icon`), `columns`, `label`, `onchange`. Arrow keys move and pick, disabled options are skipped. |
 | `Tabs` | tabs that switch what a panel shows | `bind:value`, `items` (same shapes as `options`, plus `badge`), `size`, `block`, `onchange`, `id` (each tab is `` `${id}-${index}` ``), `controls` (the panel's id, set as every tab's `aria-controls`; give the panel `role="tabpanel"` and `aria-labelledby` the active tab). Roving tabindex: arrow keys/Home/End move focus between tabs. |
 | `Segmented` | a segmented control that picks a value | `bind:value`, `options` (same shapes as `Select`, plus `icon`), `label`, `size`, `block`, `disabled`, `onchange`. It is a `radiogroup`, not tabs: use it for a filter or a view mode, and `Tabs` when the choice swaps a panel. One tab stop; arrow keys move and pick, disabled options are skipped. |
@@ -297,7 +299,7 @@ While a drag runs, text selection is suppressed and `pointermove`/`pointerup` ar
 
 ### `Layer` — overlays that nest correctly
 
-`Modal`, `Drawer` and `Popover` share one layer stack: Escape reaches only the top layer, the scroll lock survives nesting, and focus returns where it was. A custom overlay joins with one effect:
+`Modal`, `Drawer`, `Popover` and `CommandPalette` share one layer stack. Escape reaches the top layer, the scroll lock survives nesting, and focus returns where it was. A custom overlay joins with one effect:
 
 ```ts
 const layer = new Layer({ panel: () => panel, onescape: () => (open = false) });
@@ -425,6 +427,8 @@ pnpm test     # vitest: state logic + mounted components (jsdom)
 pnpm check    # svelte-check
 pnpm lint     # eslint: strict + stylistic type-checked TypeScript, Svelte rules
 pnpm build    # svelte-package → dist/
+pnpm test:consumer          # build and exercise the packed library with the locked Svelte version
+pnpm test:consumer minimum  # repeat with the minimum supported compiler and runtime
 ```
 
 MIT.

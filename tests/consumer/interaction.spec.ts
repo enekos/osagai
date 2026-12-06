@@ -78,3 +78,63 @@ test('resizing respects real grid gaps and remeasures expanded rows', async ({ p
 	for (let i = 0; i < 30; i++) await handle.press('ArrowLeft');
 	await expect.poll(() => page.locator('.o-split-main').evaluate(el => el.getBoundingClientRect().width)).toBe(120);
 });
+
+test('named form controls submit their values and omit disabled controls', async ({ page }) => {
+	await page.goto('/?forms');
+	await page.getByRole('radio', { name: 'Blue' }).check();
+	await expect(page.locator('output')).toHaveText('number 2');
+	const entries = () => page.evaluate(() => Array.from(new FormData(document.forms[0]).entries()));
+	expect(await entries()).toEqual([['color', '2']]);
+	await page.getByRole('button', { name: 'Toggle date' }).click();
+	expect(await entries()).toEqual([['color', '2'], ['day', '2026-03-14']]);
+});
+
+test('field labels activate toggles and convey changing hints and errors', async ({ page }) => {
+	await page.goto('/?forms');
+	const checkbox = page.getByRole('checkbox', { name: 'Accept terms' });
+	await expect(checkbox).toHaveAccessibleDescription('Required');
+	await expect(checkbox).toHaveAttribute('aria-invalid', 'true');
+	await page.getByText('Accept terms', { exact: true }).click();
+	await expect(checkbox).toBeChecked();
+	await expect(checkbox).toHaveAccessibleDescription('Thank you');
+	await expect(checkbox).not.toHaveAttribute('aria-invalid', 'true');
+	const toggle = page.getByRole('switch', { name: 'Send reminders' });
+	await page.getByText('Send reminders', { exact: true }).click();
+	await expect(toggle).toBeChecked();
+	await expect(toggle).toHaveAccessibleDescription('Weekly');
+});
+
+test('Tab and Escape belong to the palette opened from a modal', async ({ page }) => {
+	await page.goto('/?layers');
+	const start = page.getByRole('button', { name: 'Start modal' });
+	await start.click();
+	const trigger = page.getByRole('button', { name: 'Find command' });
+	await trigger.click();
+	const search = page.getByRole('combobox', { name: 'Command palette' });
+	await expect(search).toBeFocused();
+	await search.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+	await expect(search).toBeFocused();
+	for (const key of ['Tab', 'Shift+Tab']) {
+		await page.keyboard.press(key);
+		await expect(search).toBeFocused();
+	}
+	await page.keyboard.press('Escape');
+	await expect(search).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(start).toBeFocused();
+});
+
+test('Enter confirms IME text before it selects a combobox option', async ({ page }) => {
+	await page.goto('/?combobox');
+	const input = page.getByRole('combobox', { name: 'City' });
+	await input.fill('Ky');
+	const defaultAllowed = await input.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown', {
+		key: 'Enter', isComposing: true, bubbles: true, cancelable: true
+	})));
+	expect(defaultAllowed).toBe(true);
+	await expect(input).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.locator('output')).toHaveText('Unselected');
+	await input.press('Enter');
+	await expect(page.locator('output')).toHaveText('Kyoto');
+});

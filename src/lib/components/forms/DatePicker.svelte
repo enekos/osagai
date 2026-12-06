@@ -141,7 +141,7 @@
 		<span class="o-dp-text">{chosen ? formatDate(chosen, format, locale) : placeholder}</span>
 		<span class="o-dp-icon" aria-hidden="true"><Icon name="calendar" size={14} /></span>
 	</button>
-	{#if name}<input type="hidden" {name} value={chosen ?? ''} />{/if}
+	{#if name}<input type="hidden" {name} value={chosen ?? ''} {disabled} />{/if}
 	{#if open}
 		<div
 			bind:this={panel}

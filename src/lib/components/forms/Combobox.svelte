@@ -58,6 +58,7 @@
 		onchange?.(o.value);
 	}
 	function onkeydown(e: KeyboardEvent) {
+		if (e.isComposing) return;
 		if (!open) {
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 				e.preventDefault();

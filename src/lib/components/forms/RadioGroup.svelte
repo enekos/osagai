@@ -17,7 +17,7 @@
 <div class="o-radios" class:o-inline={inline} role="radiogroup" aria-label={label}>
 	{#each items as o (o.value)}
 		<label class="o-radio">
-			<input type="radio" name={group} checked={o.value === value} disabled={o.disabled} onchange={() => (value = o.value)} />
+			<input type="radio" name={group} value={String(o.value)} checked={o.value === value} disabled={o.disabled} onchange={() => (value = o.value)} />
 			<span>{o.label}</span>
 		</label>
 	{/each}

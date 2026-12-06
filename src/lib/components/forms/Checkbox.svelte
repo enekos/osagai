@@ -1,19 +1,23 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { getField } from '../../context/field.js';
 
 	let {
 		checked = $bindable(),
 		label,
 		hint,
 		children,
+		id,
 		class: className = '',
 		...rest
 	}: Omit<HTMLInputAttributes, 'type' | 'checked'> & { checked?: boolean; label?: string; hint?: string; children?: Snippet } = $props();
+	const field = getField();
 </script>
 
 <label class="o-check {className}">
-	<input type="checkbox" bind:checked {...rest} />
+	<input type="checkbox" bind:checked id={id ?? field?.id}
+		aria-describedby={field?.describedBy} aria-invalid={field?.invalid || undefined} {...rest} />
 	<span class="o-text">
 		{#if label}{label}{/if}{@render children?.()}
 		{#if hint}<span class="o-hint">{hint}</span>{/if}

@@ -42,7 +42,7 @@
 	import Kbd from '../display/Kbd.svelte';
 	import { ListCursor } from '../../state/cursor.svelte.js';
 	import { matchKeys, parseKeys } from '../../utils/keys.js';
-	import { trapTab } from '../../utils/focus.js';
+	import { Layer } from '../../utils/layer.js';
 
 	const uid = $props.id();
 
@@ -108,13 +108,19 @@
 	});
 
 	const cursor = new ListCursor(() => view.flat.length, { loop: true });
+	const layer = new Layer({
+		panel: () => panel,
+		surface: () => panel?.parentElement,
+		initialFocus: () => input,
+		onescape: () => { open = false; }
+	});
 
 	$effect(() => {
 		const spec = hotkey;
 		if (!spec) return;
 		const combo = parseKeys(spec);
 		function onkey(e: KeyboardEvent) {
-			if (e.defaultPrevented || e.isComposing || !matchKeys(e, combo)) return;
+			if (e.defaultPrevented || e.isComposing || (open && !layer.top) || !matchKeys(e, combo)) return;
 			e.preventDefault();
 			open = !open;
 		}
@@ -123,14 +129,12 @@
 	});
 
 	$effect(() => {
-		if (!open) return;
-		const before = document.activeElement as HTMLElement | null;
+		if (!open || !panel) return;
 		untrack(() => {
 			query = '';
 			cursor.to(0);
 		});
-		requestAnimationFrame(() => input?.focus());
-		return () => before?.focus();
+		return layer.show();
 	});
 
 	$effect(() => {
@@ -163,19 +167,12 @@
 	}
 
 	function onkeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
-			e.stopPropagation();
-			open = false;
-			return;
-		}
-		if (e.key === 'Tab' && panel) {
-			trapTab(e, panel);
-			return;
-		}
-		if (e.isComposing) return;
+		if (!layer.top || e.isComposing) return;
 		cursor.keydown(e, choose);
 	}
 </script>
+
+<svelte:window onkeydown={open ? (e: KeyboardEvent) => layer.keydown(e) : undefined} />
 
 {#if open}
 	<div class="o-palette-backdrop" role="presentation" onmousedown={(e) => { if (e.target === e.currentTarget) open = false; }}>

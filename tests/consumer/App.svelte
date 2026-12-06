@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Drawer, Input, Modal, NumberInput, Overlays, Popover, Selection, Slider, SplitView, Virtualizer } from '@enekos/osagai';
+	import { Button, Checkbox, Combobox, CommandPalette, DatePicker, Drawer, Field, Input, Modal, NumberInput, Overlays, Popover, RadioGroup, Selection, Slider, SplitView, Switch, Virtualizer } from '@enekos/osagai';
 	import '@enekos/osagai/styles/theme.css';
 	import { changeSource, createBridge } from '@enekos/osagai/agent';
 	const bridge = createBridge();
@@ -31,6 +31,11 @@
 	let lastCommit = $state<number | null>(null);
 	let drawer = $state(false);
 	let modal = $state(false);
+	let palette = $state(false);
+	let color = $state(1);
+	let dateDisabled = $state(true);
+	let accepted = $state(false);
+	let city = $state<string | null>(null);
 </script>
 
 {#if scene === 'bridge'}
@@ -65,7 +70,23 @@
 	<Modal bind:open={modal} title="Modal">
 		<button onclick={() => drawer = true}>Show drawer</button>
 		<button onclick={() => drawer = false}>Hide background drawer</button>
+		<button onclick={() => palette = true}>Find command</button>
 	</Modal>
+	<CommandPalette bind:open={palette} commands={[{ id: 'help', title: 'Help' }]} />
+{:else if scene === 'forms'}
+	<form>
+		<RadioGroup name="color" label="Color" options={[[1, 'Red'], [2, 'Blue']]} bind:value={color} />
+		<DatePicker name="day" value="2026-03-14" disabled={dateDisabled} />
+		<button type="button" onclick={() => dateDisabled = !dateDisabled}>Toggle date</button>
+		<output>{typeof color} {color}</output>
+		<Field label="Accept terms" hint="Thank you" error={accepted ? null : 'Required'}>
+			<Checkbox name="accept" bind:checked={accepted} />
+		</Field>
+		<Field label="Send reminders" hint="Weekly"><Switch name="reminders" /></Field>
+	</form>
+{:else if scene === 'combobox'}
+	<Combobox label="City" options={['Kyoto', 'Tokyo']} bind:value={city} />
+	<output>{city ?? 'Unselected'}</output>
 {:else if scene === 'slider'}
 	<Slider value={0.25} min={0.25} max={3.25} step={1} label="Offset"/>
 	<Slider value={0} min={0} max={10} step={3} label="Endpoint"/>

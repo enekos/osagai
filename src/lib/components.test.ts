@@ -596,6 +596,13 @@ describe('NumberInput', () => {
 		expect([...t.querySelectorAll('button')].every((b) => b.disabled)).toBe(true);
 	});
 
+	it('offers a decimal keypad only when negatives are out of range', () => {
+		// The iOS decimal keypad has no minus key: promising it must rule negatives out.
+		expect(render(NumberInput, { value: 1, min: 0 }).querySelector('input')!.getAttribute('inputmode')).toBe('decimal');
+		expect(render(NumberInput, { value: -1, min: -5 }).querySelector('input')!.getAttribute('inputmode')).toBe('text');
+		expect(render(NumberInput, { value: 1 }).querySelector('input')!.getAttribute('inputmode')).toBe('text');
+	});
+
 	it('still calls the caller’s own input and keydown handlers', () => {
 		const seen: string[] = [];
 		const t = render(NumberInput, {

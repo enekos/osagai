@@ -124,7 +124,7 @@
 		bind:value={text}
 		{...rest}
 		type="text"
-		inputmode={min !== undefined && min < 0 ? 'text' : 'decimal'}
+		inputmode={min !== undefined && min >= 0 ? 'decimal' : 'text'}
 		role="spinbutton"
 		autocomplete="off"
 		id={id ?? field?.id}

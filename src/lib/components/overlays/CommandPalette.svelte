@@ -205,7 +205,10 @@
 								role="option"
 								tabindex="-1"
 								aria-selected={index === cursor.index}
-								onmousedown={(e) => { e.preventDefault(); choose(index); }}
+								onmousedown={(e) => {
+									e.preventDefault();
+									if (e.button === 0) choose(index);
+								}}
 								onmousemove={() => { if (cursor.active !== index) cursor.to(index); }}>
 								{#if row.kind === 'ask'}
 									<span class="o-palette-icon o-ask"><Icon name="sparkles" size={14} /></span>

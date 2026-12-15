@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ListCursor } from './state/cursor.svelte.js';
 import { dialogs, confirm, prompt } from './state/dialog.svelte.js';
 import { task } from './state/task.svelte.js';
-import { query } from './state/query.svelte.js';
+import { query, type QueryOptions } from './state/query.svelte.js';
 import { draft } from './state/draft.svelte.js';
 import { reactive, withRoot } from './root.test.svelte.js';
 import { flushSync } from 'svelte';
@@ -322,6 +322,15 @@ describe('task', () => {
 });
 
 describe('query', () => {
+	function controlledQuery(options?: QueryOptions) {
+		const reads: { resolve: (value: string) => void; reject: (error: Error) => void }[] = [];
+		const r = withRoot(() => query(() => new Promise<string>((resolve, reject) => {
+			reads.push({ resolve, reject });
+		}), options));
+		flushSync();
+		return { q: r.value, reads, destroy: r.destroy };
+	}
+
 	it('loads on creation, exposes pending/loaded/data and reloads', async () => {
 		let n = 0;
 		const r = withRoot(() => query(async () => ++n));
@@ -352,26 +361,96 @@ describe('query', () => {
 			expect((q.error as Error).message).toBe('nope');
 			expect(q.data).toBe('ok');
 			expect(toast.items).toEqual([]);
+			q.set('saved');
+			expect(q.error).toBeNull();
+			expect(q.data).toBe('saved');
 		} finally {
 			r.destroy();
 		}
 	});
 
 	it('drops a stale response when a newer load started', async () => {
-		const gates: ((v: string) => void)[] = [];
-		const r = withRoot(() => query(() => new Promise<string>((res) => gates.push(res))));
+		const { q, reads, destroy } = controlledQuery();
 		try {
-			const q = r.value;
-			flushSync();
 			const second = q.reload();
-			gates[0]!('old');
+			reads[0]!.resolve('old');
 			await Promise.resolve();
 			expect(q.data).toBeUndefined();
-			gates[1]!('new');
+			expect(q.pending).toBe(true);
+			reads[1]!.resolve('new');
 			expect(await second).toBe('new');
 			expect(q.data).toBe('new');
 		} finally {
-			r.destroy();
+			destroy();
+		}
+	});
+
+	it('stops showing pending when the latest load finishes first', async () => {
+		const { q, reads, destroy } = controlledQuery();
+		try {
+			const second = q.reload();
+			reads[1]!.resolve('new');
+			expect(await second).toBe('new');
+			expect(q.pending).toBe(false);
+			reads[0]!.resolve('old');
+			await Promise.resolve();
+			expect(q.data).toBe('new');
+		} finally {
+			destroy();
+		}
+	});
+
+	it('keeps a saved value when an earlier reload resolves', async () => {
+		const { q, reads, destroy } = controlledQuery();
+		try {
+			reads[0]!.resolve('initial');
+			await Promise.resolve();
+			const refresh = q.reload();
+			q.set('saved');
+			reads[1]!.resolve('old');
+			expect(await refresh).toBeUndefined();
+			expect(q.data).toBe('saved');
+		} finally {
+			destroy();
+		}
+	});
+
+	it('set ends pending immediately and ignores a late failure without toasting', async () => {
+		const { q, reads, destroy } = controlledQuery({ toastErrors: true });
+		try {
+			q.set('saved');
+			expect(q.pending).toBe(false);
+			expect(q.loaded).toBe(true);
+			reads[0]!.reject(new Error('late'));
+			await Promise.resolve();
+			expect(q.error).toBeNull();
+			expect(toast.items).toEqual([]);
+		} finally {
+			destroy();
+		}
+	});
+
+	it('resumes polling after set supersedes a load and stays stopped while disabled', async () => {
+		vi.useFakeTimers();
+		const state = reactive({ enabled: true });
+		const { q, reads, destroy } = controlledQuery({ every: 1000, enabled: () => state.enabled });
+		try {
+			q.set('saved');
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(reads).toHaveLength(2);
+			expect(q.pending).toBe(true);
+			state.enabled = false;
+			flushSync();
+			expect(q.pending).toBe(false);
+			q.set('offline');
+			reads[0]!.resolve('stale');
+			reads[1]!.resolve('also stale');
+			await vi.advanceTimersByTimeAsync(2000);
+			expect(reads).toHaveLength(2);
+			expect(q.data).toBe('offline');
+		} finally {
+			destroy();
+			vi.useRealTimers();
 		}
 	});
 

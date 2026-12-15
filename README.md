@@ -185,8 +185,8 @@ shortcuts({
 ```
 
 - `data`, `pending`, `loaded` and `error` are reactive. `loaded` turns true after the first successful load and stays true, so `pending` alone never hides what is already on screen.
-- `reload()` fetches again and returns the result. `set(value)` replaces the data without a fetch, for when a save already returned the new object.
-- A response that arrives after a newer load started is dropped.
+- `reload()` fetches again and returns the result. Use `set(value)` when a save already returned the new object. It replaces the data, clears errors and restarts the polling interval if enabled.
+- `pending` tracks only the latest load. A newer load or `set(value)` supersedes earlier reads. Their results and errors are ignored, and a superseded `reload()` resolves to `undefined`.
 - `every: ms` polls, waiting for the previous response first and pausing while the tab is hidden. `enabled: () => boolean` stops the query (and the polling) while it is false.
 - Errors stay inline in `error` so the page can show them where the data was. `toastErrors: true` toasts them as well.
 
@@ -399,6 +399,8 @@ Override any `--o-*` variable on `:root`, or on any element if you want to scope
 ```
 
 The tokens are: surfaces `--o-bg`, `--o-surface`, `--o-surface-2`, `--o-surface-3`; lines `--o-border`, `--o-border-strong`, `--o-line`; text `--o-text`, `--o-text-2`, `--o-text-3`, `--o-ink`; accents `--o-accent*`, `--o-mark*`, `--o-ok*`, `--o-warn*`, `--o-danger*`; shape `--o-radius`, `--o-radius-lg`, `--o-shadow*`, `--o-control-h`, `--o-control-h-sm`; motion `--o-duration-fast` (80ms), `--o-duration` (150ms), `--o-duration-slow` (250ms), `--o-ease-out` and `--o-ease-spring` (a `linear()` spring that overshoots a little); a ten-colour chart palette `--o-c1`…`--o-c10`.
+
+When customizing a theme, pair `--o-accent` and its hover color `--o-accent-2` with `--o-accent-ink`, `--o-mark` with `--o-mark-ink`, and `--o-danger` with `--o-danger-ink`. The built-in dark theme uses dark text on lighter accent and danger fills.
 
 ## Layout of the source
 

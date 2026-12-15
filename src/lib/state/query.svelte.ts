@@ -18,16 +18,17 @@ export interface Query<T> {
 
 export function query<T>(fn: () => Promise<T> | T, options: QueryOptions = {}): Query<T> {
 	let data = $state<T | undefined>(undefined);
-	let pending = $state(0);
+	let pending = $state(false);
 	let loaded = $state(false);
 	let error = $state<unknown>(null);
 	let version = 0;
+	let active = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	async function run(load: () => Promise<T> | T): Promise<T | undefined> {
 		const v = ++version;
 		clearTimeout(timer);
-		pending++;
+		pending = true;
 		try {
 			const result = await load();
 			if (v !== version) return undefined;
@@ -41,26 +42,32 @@ export function query<T>(fn: () => Promise<T> | T, options: QueryOptions = {}): 
 			if (options.toastErrors) toast.error(e);
 			return undefined;
 		} finally {
-			pending--;
-			if (v === version) schedule();
+			if (v === version) {
+				pending = false;
+				schedule();
+			}
 		}
 	}
 
 	function schedule() {
 		clearTimeout(timer);
-		if (!options.every) return;
+		if (!active || !options.every) return;
 		timer = setTimeout(() => {
 			if (typeof document !== 'undefined' && document.hidden) schedule();
 			else void run(() => untrack(fn));
 		}, options.every);
 	}
 
+	function stop() {
+		active = false;
+		version++;
+		pending = false;
+		clearTimeout(timer);
+	}
+
 	$effect(() => {
-		if (options.enabled && !options.enabled()) {
-			version++;
-			clearTimeout(timer);
-			return;
-		}
+		if (options.enabled && !options.enabled()) return stop;
+		active = true;
 		let p: Promise<T> | T;
 		try {
 			p = fn();
@@ -68,10 +75,7 @@ export function query<T>(fn: () => Promise<T> | T, options: QueryOptions = {}): 
 			p = Promise.reject(e);
 		}
 		void untrack(() => run(() => p));
-		return () => {
-			version++;
-			clearTimeout(timer);
-		};
+		return stop;
 	});
 
 	return {
@@ -79,7 +83,7 @@ export function query<T>(fn: () => Promise<T> | T, options: QueryOptions = {}): 
 			return data;
 		},
 		get pending() {
-			return pending > 0;
+			return pending;
 		},
 		get loaded() {
 			return loaded;
@@ -89,8 +93,13 @@ export function query<T>(fn: () => Promise<T> | T, options: QueryOptions = {}): 
 		},
 		reload: () => run(() => untrack(fn)),
 		set: (value: T) => {
+			// A save supersedes any older read, including its polling timer.
+			version++;
+			pending = false;
 			data = value;
+			error = null;
 			loaded = true;
+			schedule();
 		}
 	};
 }

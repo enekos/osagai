@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, Combobox, CommandPalette, DatePicker, Drawer, Field, Input, Modal, NumberInput, Overlays, Popover, RadioGroup, Selection, Slider, SplitView, Switch, Virtualizer } from '@enekos/osagai';
+	import { Badge, Button, Checkbox, Combobox, CommandPalette, DatePicker, Drawer, Field, Input, MenuItem, Modal, NumberInput, Overlays, Popover, RadioGroup, Selection, Slider, SplitView, Switch, Virtualizer } from '@enekos/osagai';
 	import '@enekos/osagai/styles/theme.css';
 	import { changeSource, createBridge } from '@enekos/osagai/agent';
 	const bridge = createBridge();
@@ -50,6 +50,14 @@
 	<pre id="snapshot">{snapshot}</pre><output id="change">{project},{source}</output>
 	<output id="result">{result}</output><output id="submitted">{submitted}</output>
 	<Overlays/>
+{:else if scene === 'contrast'}
+	<Button variant="primary">Save</Button>
+	<Button variant="ai">Ask</Button>
+	<Button variant="primary" danger>Delete</Button>
+	<Button danger>Remove</Button>
+	<Badge tone="danger">Error</Badge>
+	<Badge tone="accent">Active</Badge>
+	<div role="menu" style="background:var(--o-surface)"><MenuItem danger>Discard</MenuItem></div>
 {:else if scene === 'selection'}
 	{#each rows as row, i (row.id)}
 		<button onclick={(e) => selection.click(row, i, e)} aria-pressed={selection.has(row)}>{row.id}</button>
@@ -72,7 +80,8 @@
 		<button onclick={() => drawer = false}>Hide background drawer</button>
 		<button onclick={() => palette = true}>Find command</button>
 	</Modal>
-	<CommandPalette bind:open={palette} commands={[{ id: 'help', title: 'Help' }]} />
+	<CommandPalette bind:open={palette} commands={[{ id: 'help', title: 'Help', run: () => submitted++ }]} />
+	<output>{submitted}</output>
 {:else if scene === 'forms'}
 	<form>
 		<RadioGroup name="color" label="Color" options={[[1, 'Red'], [2, 'Blue']]} bind:value={color} />

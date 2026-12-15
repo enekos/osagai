@@ -919,6 +919,9 @@ describe('Listbox multiple', () => {
 		const t = render(Listbox, { items, selection, item });
 		const opts = [...t.querySelectorAll<HTMLElement>('[role="option"]')];
 		expect(t.querySelector('[role="listbox"]')?.getAttribute('aria-multiselectable')).toBe('true');
+		mdown(opts[0]!, { button: 1 });
+		mdown(opts[0]!, { button: 2 });
+		expect(selection.values).toEqual([]);
 		mdown(opts[1]!);
 		expect(selection.values).toEqual(['beta']);
 		mdown(opts[3]!, { shiftKey: true });
@@ -1029,6 +1032,17 @@ describe('CommandPalette', () => {
 		flushSync();
 		expect([...t.querySelectorAll('[role="option"]')].map((o) => o.textContent.trim())).toEqual(['Settings']);
 		expect(input.getAttribute('aria-activedescendant')).toBe(t.querySelector('[role="option"]')!.id);
+	});
+
+	it('only activates a command on a primary mouse press', () => {
+		const run = vi.fn();
+		const t = render(CommandPalette, { open: true, commands: [{ id: 'help', title: 'Help', run }] });
+		const option = t.querySelector('[role="option"]')!;
+		for (const button of [1, 2, 0]) {
+			option.dispatchEvent(new MouseEvent('mousedown', { button, bubbles: true, cancelable: true }));
+			flushSync();
+			expect(run).toHaveBeenCalledTimes(button === 0 ? 1 : 0);
+		}
 	});
 
 	it('runs the active command with Enter and closes', () => {

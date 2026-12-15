@@ -51,7 +51,7 @@
 	.o-item:hover, .o-item:focus-visible { background: var(--o-ink); color: var(--o-surface); text-decoration: none; outline: none; }
 	.o-item:disabled, .o-item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; background: none; color: var(--o-text); }
 	.o-danger { color: var(--o-danger); }
-	.o-danger:hover, .o-danger:focus-visible { background: var(--o-danger); color: #fff; }
+	.o-danger:hover, .o-danger:focus-visible { background: var(--o-danger); color: var(--o-danger-ink); }
 	.o-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 	.o-hint { font-size: 11.5px; opacity: 0.6; font-family: var(--o-mono); }
 </style>

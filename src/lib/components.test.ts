@@ -734,6 +734,12 @@ describe('Modal', () => {
 		expect(d.querySelector('[role="dialog"]')).toBeNull();
 		expect(document.body.style.overflow).toBe('');
 	});
+
+	it('moves focus to the Drawer close button rather than outlining the whole panel', async () => {
+		const t = render(Drawer, { open: true, title: 'Peek', children: text('Body') });
+		await new Promise((r) => requestAnimationFrame(r));
+		expect(document.activeElement).toBe(t.querySelector('.o-close'));
+	});
 });
 
 describe('Collapsible', () => {
@@ -1071,6 +1077,14 @@ describe('CommandPalette', () => {
 		i2.dispatchEvent(new Event('input', { bubbles: true }));
 		flushSync();
 		expect(bare.querySelector('.o-palette-empty')?.textContent).toBe('Nothing matches.');
+	});
+
+	it('lets a long command list shrink inside the panel instead of spilling over the footer', () => {
+		const many = Array.from({ length: 80 }, (_, i) => ({ id: `c${i}`, title: `Command ${i}`, run: vi.fn() }));
+		const t = render(CommandPalette, { open: true, commands: many });
+		const list = t.querySelector('.o-palette-list')!;
+		expect(list.querySelectorAll('[role="option"]')).toHaveLength(80);
+		expect(list.nextElementSibling?.classList.contains('o-palette-foot')).toBe(true);
 	});
 });
 

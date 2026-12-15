@@ -239,7 +239,7 @@
 	.o-palette { display: flex; flex-direction: column; width: 100%; max-width: 620px; max-height: min(560px, 76vh); background: var(--o-surface); color: var(--o-text); border: var(--o-line) solid var(--o-border-strong); border-radius: var(--o-radius-lg); box-shadow: var(--o-shadow-lg); outline: none; overflow: hidden; }
 	.o-palette-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: var(--o-line) solid var(--o-border-strong); color: var(--o-text-3); }
 	.o-palette-search input { flex: 1; min-width: 0; height: 48px; padding: 0; border: none; outline: none; background: none; box-shadow: none; color: var(--o-text); font-size: 16px; }
-	.o-palette-list { flex: 1; overflow: auto; padding: 6px; }
+	.o-palette-list { flex: 1; min-height: 0; overflow: auto; padding: 6px; }
 	.o-palette-group { padding: 8px 8px 4px; font-size: 11.5px; font-weight: 700; color: var(--o-text-3); }
 	.o-palette-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 1px solid transparent; border-radius: var(--o-radius); cursor: pointer; }
 	.o-palette-row.o-active { background: var(--o-surface-2); border-color: var(--o-border-strong); }

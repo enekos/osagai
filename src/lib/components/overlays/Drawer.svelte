@@ -19,7 +19,11 @@
 		onclose?.();
 	}
 
-	const layer = new Layer({ panel: () => panel, onescape: close });
+	const layer = new Layer({
+		panel: () => panel,
+		onescape: close,
+		initialFocus: (p) => p.querySelector<HTMLElement>('.o-close') ?? p
+	});
 
 	$effect(() => {
 		if (!open || !panel) return;

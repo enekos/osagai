@@ -125,6 +125,34 @@ test('Tab and Escape belong to the palette opened from a modal', async ({ page }
 	await expect(start).toBeFocused();
 });
 
+test('only primary clicks run palette commands', async ({ page }) => {
+	await page.goto('/?layers');
+	await page.getByRole('button', { name: 'Start modal' }).click();
+	await page.getByRole('button', { name: 'Find command' }).click();
+	const command = page.getByRole('option', { name: 'Help' });
+	for (const button of ['right', 'middle'] as const) {
+		await command.click({ button });
+		await expect(page.locator('output')).toHaveText('0');
+		await expect(page.getByRole('combobox')).toBeFocused();
+	}
+	await command.click();
+	await expect(page.locator('output')).toHaveText('1');
+});
+
+test('only primary clicks select combobox options', async ({ page }) => {
+	await page.goto('/?combobox');
+	const input = page.getByRole('combobox');
+	await input.click();
+	const city = page.getByRole('option', { name: 'Tokyo' });
+	for (const button of ['right', 'middle'] as const) {
+		await city.click({ button });
+		await expect(page.locator('output')).toHaveText('Unselected');
+		await expect(input).toBeFocused();
+	}
+	await city.click();
+	await expect(page.locator('output')).toHaveText('Tokyo');
+});
+
 test('Enter confirms IME text before it selects a combobox option', async ({ page }) => {
 	await page.goto('/?combobox');
 	const input = page.getByRole('combobox', { name: 'City' });

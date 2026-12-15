@@ -58,6 +58,7 @@
 			aria-selected={selection ? selection.has(it) : selected === undefined ? i === hi : i === selected}
 			onmousedown={(e) => {
 				e.preventDefault();
+				if (e.button !== 0) return;
 				if (selection) selection.click(it, i, e);
 				else onpick?.(it, i);
 			}}

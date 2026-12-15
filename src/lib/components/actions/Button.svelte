@@ -89,11 +89,11 @@
 	.o-primary { background: var(--o-accent); color: var(--o-accent-ink); }
 	.o-primary:hover { background: var(--o-accent-2); }
 	.o-ai { background: var(--o-mark); color: var(--o-mark-ink); border-color: var(--o-mark-ink); }
-	.o-ai:hover { background: var(--o-mark-soft); }
+	.o-ai:hover { background: color-mix(in srgb, var(--o-mark) 75%, var(--o-mark-soft)); }
 	.o-danger { color: var(--o-danger); }
 	.o-danger:hover { background: var(--o-danger-soft); }
-	.o-primary.o-danger { background: var(--o-danger); color: #fff; }
-	.o-primary.o-danger:hover { background: var(--o-danger); filter: brightness(1.1); }
+	.o-primary.o-danger { background: var(--o-danger); color: var(--o-danger-ink); }
+	.o-primary.o-danger:hover { background: color-mix(in srgb, var(--o-danger) 85%, var(--o-ink)); }
 	.o-ghost { border-color: transparent; background: transparent; box-shadow: none; }
 	.o-ghost:hover { background: var(--o-surface-3); }
 	.o-ghost:active:not(:disabled) { transform: none; }

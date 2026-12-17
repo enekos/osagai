@@ -1,7 +1,7 @@
 import type { Action } from 'svelte/action';
 
 export interface RovingOptions {
-	/** Items to move through, found inside the node. Include the disabled filter, e.g. '[role="tab"]:not(:disabled)'. */
+	/** Items to move through, found inside the node. Include the disabled filter, e.g. `'[role="tab"]:not(:disabled)'`. */
 	selector: string;
 	/** Which arrow keys move. Default 'both'. */
 	orientation?: 'horizontal' | 'vertical' | 'both';

@@ -19,7 +19,7 @@
 		separator?: string;
 		label?: string;
 		mono?: boolean;
-		/** rendered before the first item, e.g. a home icon link */
+		/** Rendered before the first item, e.g. a home icon link. */
 		root?: Snippet;
 	} = $props();
 </script>

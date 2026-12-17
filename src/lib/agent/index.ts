@@ -25,7 +25,7 @@ export interface Bridge {
 
 const agentEvents = new WeakSet<Event>();
 
-/** Native callbacks keep receiving the original event. Untagged events have no inferred source. */
+/** Returns `'agent'` for events dispatched by the bridge, `undefined` otherwise; native callbacks receive the tagged event. */
 export function changeSource(event: Event): 'agent' | undefined {
 	return agentEvents.has(event) ? 'agent' : undefined;
 }
@@ -46,7 +46,7 @@ function available(target: Target): boolean {
 	return target.component === 'button' || (!target.node.readOnly && target.eligible());
 }
 
-/** An explicitly enrolled, page-local pilot. Mount Overlays once for the human confirmation dialog. */
+/** Creates a page-local pilot over explicitly enrolled controls. Mount `Overlays` once for the human confirmation dialog. */
 export function createBridge(): Bridge {
 	const targets = new Map<string, Target>();
 	let next = 0;

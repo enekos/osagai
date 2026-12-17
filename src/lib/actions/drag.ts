@@ -23,7 +23,7 @@ export interface DragOptions {
 let selectionLocks = 0;
 let previousSelection = '';
 
-/** Pointer drag with capture-by-listener and a start threshold. Keyboard fallbacks belong to the consumer. */
+/** Pointer drag tracked on `window` with a start threshold. Keyboard fallbacks belong to the consumer. */
 export const drag: Action<HTMLElement, DragOptions> = (node, initial) => {
 	let opts = initial;
 	let cancel: (() => void) | undefined;

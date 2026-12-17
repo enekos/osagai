@@ -33,7 +33,7 @@
 	const at = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
 	const pct = $derived(at(value));
 
-	/** The tone `<meter>` would pick: the region holding `value` against the one holding `optimum`. */
+	/** Region index as in `<meter>`: 0 below `low`, 2 above `high`, 1 in between. */
 	function zone(v: number): 0 | 1 | 2 {
 		if (low !== undefined && v < low) return 0;
 		if (high !== undefined && v > high) return 2;

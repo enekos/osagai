@@ -43,11 +43,12 @@
 		if (!focused) text = value === null ? '' : String(value);
 	});
 
-	// A lone comma is the decimal separator (eu/es keyboards, the iOS decimal
-	// keypad); next to a dot or another comma it is ambiguous and rejected.
-	// Strict decimal only: Number() would also take "0x10" and "1e5".
 	const DECIMAL = /^-?(\d+\.?\d*|\.\d+)$/;
-	// undefined = not a number (an intermediate like "-" or "1.")
+
+	// Strict decimal only: Number() would also take "0x10" and "1e5". A lone comma
+	// is the decimal separator (eu/es keyboards, the iOS decimal keypad); next to
+	// a dot or another comma it is ambiguous. Returns null for empty input and
+	// undefined for intermediate input such as "-" or "1.".
 	const parse = (s: string): number | null | undefined => {
 		let t = s.trim();
 		if (t === '') return null;
@@ -93,7 +94,7 @@
 
 	function oninput(e: Event & { currentTarget: HTMLInputElement }) {
 		const n = parse(e.currentTarget.value);
-		if (n !== undefined) value = n; // unclamped: commit() clamps, so typing "-5" never fights
+		if (n !== undefined) value = n; // unclamped while typing; commit() clamps on blur or Enter
 		userInput?.(e);
 	}
 

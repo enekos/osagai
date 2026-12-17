@@ -82,7 +82,7 @@
 			return;
 		}
 		if (e.key === 'Tab') {
-			close(); // let focus move on; don't leave an orphaned open menu
+			close(); // close without refocusing so Tab moves focus on
 			return;
 		}
 		const q = typeahead.key(e);

@@ -69,7 +69,7 @@
 		}
 	};
 
-	// Non-modal: no scroll lock, no trap, no focus restore — but Escape still respects the layer stack.
+	// Non-modal, but still on the layer stack so Escape only closes the topmost overlay.
 	const layer = new Layer({ panel: () => panel, scrollLock: false, trap: false, restoreFocus: false, onescape: () => close(true) });
 
 	function onkeydown(e: KeyboardEvent) {

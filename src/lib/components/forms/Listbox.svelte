@@ -48,7 +48,7 @@
 	role="listbox"
 	aria-label={label}
 	aria-multiselectable={selection ? true : undefined}
-	onmousedown={(e) => e.preventDefault() /* keep focus on the combobox input, even for scrollbar drags */}>
+	onmousedown={(e) => e.preventDefault() /* keep focus on the input that owns aria-activedescendant */}>
 	{#each items as it, i (i)}
 		<li
 			id="{id}-{i}"

@@ -49,12 +49,12 @@ export class Virtualizer {
 		return Math.min(this.#count(), this.#rowAt(this.scrollTop + this.viewport) + 1 + this.#overscan);
 	}
 
-	/** Space above the rendered rows. */
+	/** Height in px of the spacer above the rendered rows. */
 	get padStart(): number {
 		return this.#offsets[this.start] ?? 0;
 	}
 
-	/** Space below the rendered rows. */
+	/** Height in px of the spacer below the rendered rows. */
 	get padEnd(): number {
 		return this.total - (this.#offsets[this.end] ?? 0);
 	}

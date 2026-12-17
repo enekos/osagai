@@ -19,7 +19,7 @@
 		title: string | Snippet;
 		hint?: string;
 		disabled?: boolean;
-		/** wrap the header button in a heading (APG accordion pattern) */
+		/** Wrap the header button in a heading (APG accordion pattern). */
 		heading?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 		ontoggle?: (open: boolean) => void;
 		aside?: Snippet;

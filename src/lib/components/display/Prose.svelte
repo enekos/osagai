@@ -7,9 +7,9 @@
 		size = 'md',
 		children
 	}: {
-		/** trusted HTML, e.g. rendered and sanitised markdown */
+		/** Trusted HTML, e.g. rendered and sanitised markdown. */
 		html?: string;
-		/** set body text in a book face — kinder for long reads and e-ink */
+		/** Set body text in a book face — kinder for long reads and e-ink. */
 		serif?: boolean;
 		size?: 'sm' | 'md' | 'lg';
 		children?: Snippet;

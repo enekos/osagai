@@ -40,13 +40,13 @@ export class Selection<T> {
 		this.#anchor = undefined;
 	}
 
-	/** Select exactly this one. */
+	/** Select exactly this one and make it the anchor. */
 	pick(value: T, index: number): void {
 		this.values = [value];
 		this.#anchor = index;
 	}
 
-	/** Add this one, or remove it when already selected. */
+	/** Toggle this one in or out of the selection and make it the anchor. */
 	toggle(value: T, index: number): void {
 		this.values = this.has(value) ? this.values.filter((v) => v !== value) : [...this.values, value];
 		this.#anchor = index;
@@ -62,7 +62,7 @@ export class Selection<T> {
 		this.values = additive ? [...this.values, ...span.filter((v) => !this.has(v))] : [...span];
 	}
 
-	/** The whole interaction in one call: plain picks, mod toggles, shift ranges, mod+shift adds the range. */
+	/** Routes a row click through `pick`, `toggle` or `range` from its modifier keys. */
 	click(value: T, index: number, mods: SelectionMods = {}): void {
 		const mod = mods.metaKey === true || mods.ctrlKey === true;
 		if (mods.shiftKey && this.#anchor !== undefined) {

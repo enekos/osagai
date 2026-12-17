@@ -8,19 +8,19 @@
 		anchor = 'L',
 		label = 'Code'
 	}: {
-		/** plain source; escaped for you */
+		/** Plain source; escaped for you. */
 		text?: string;
 		/**
-		 * one HTML string per line, already escaped — the output of a
-		 * highlighter. Spans with class `c`, `s` and `k` are set as comment,
+		 * One HTML string per line, already escaped — the output of a
+		 * highlighter. Spans with class `c`, `s` and `k` are styled as comment,
 		 * string and keyword.
 		 */
 		lines?: string[];
 		start?: number;
 		numbers?: boolean;
-		/** soft-wrap long lines instead of scrolling sideways */
+		/** Soft-wrap long lines instead of scrolling sideways. */
 		wrap?: boolean;
-		/** line id prefix: lines get id `${anchor}${n}`, so #L12 links work; '' for none */
+		/** Line id prefix: lines get id `${anchor}${n}`, so #L12 links work; '' for none. */
 		anchor?: string;
 		label?: string;
 	} = $props();

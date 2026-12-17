@@ -16,8 +16,9 @@
 	}: {
 		/** Selected count; ignored when `selection` is given. */
 		count?: number;
-		/** A shared selection model: the bar shows its size and clears it. */
+		/** A shared selection model; when given, its size and `clear()` are used instead of `count` and `onclear`. */
 		selection?: Selection<T>;
+		/** Called when the bar clears the selection; ignored when `selection` is given. */
 		onclear?: () => void;
 		noun?: readonly [string, string];
 		hint?: string;

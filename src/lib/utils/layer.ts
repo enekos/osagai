@@ -13,7 +13,7 @@ export interface LayerOptions {
 	trap?: boolean;
 	/** Restore focus to the previously focused element on hide. Default true. */
 	restoreFocus?: boolean;
-	/** Where to put focus on show; defaults to [autofocus] inside the panel, else the panel. */
+	/** Where to put focus on show; defaults to `[autofocus]` inside the panel, else the panel. */
 	initialFocus?: (panel: HTMLElement) => HTMLElement | null | undefined;
 }
 
@@ -36,7 +36,7 @@ export class Layer {
 		this.#opts = opts;
 	}
 
-	/** This layer is the one Escape belongs to. */
+	/** Whether this is the topmost layer, the one Escape belongs to. */
 	get top(): boolean {
 		return this.#entry !== undefined && stack.at(-1) === this.#entry;
 	}

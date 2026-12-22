@@ -22,6 +22,20 @@ export function isDate(value: unknown): value is string {
 	return typeof value === 'string' && utc(value) !== null;
 }
 
+/** A `YYYY-MM-DDTHH:MM` wall-clock value, as a `datetime-local` input writes it. */
+export function isDateTime(value: unknown): value is string {
+	return typeof value === 'string' && value[10] === 'T' && isDate(value.slice(0, 10)) && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.slice(11));
+}
+
+/** `00:00`, `00:30`… through the day. */
+export function timesOfDay(step: number): string[] {
+	const every = Math.max(1, Math.floor(step) || 1);
+	return Array.from({ length: Math.ceil(1440 / every) }, (_, i) => {
+		const at = i * every;
+		return `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
+	});
+}
+
 export function today(): string {
 	const now = new Date();
 	return iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
@@ -74,6 +88,10 @@ function formatter(locale: string | undefined, options: Intl.DateTimeFormatOptio
 
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions, locale?: string): string {
 	return formatter(locale, options).format(parse(date));
+}
+
+export function monthTitle(date: string, locale?: string): { month: string; year: string } {
+	return { month: formatDate(date, { month: 'long' }, locale), year: formatDate(date, { year: 'numeric' }, locale) };
 }
 
 export function weekdayNames(weekStart = 1, locale?: string, width: 'narrow' | 'short' | 'long' = 'short'): string[] {

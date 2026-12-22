@@ -38,6 +38,7 @@ import Meter from './components/display/Meter.svelte';
 import StackedBar from './components/display/StackedBar.svelte';
 import { confirm, dialogs } from './state/dialog.svelte.js';
 import { Selection } from './state/selection.svelte.js';
+import { today } from './utils/dates.js';
 import { toast } from './state/toast.svelte.js';
 import { tooltips } from './state/tooltip.svelte.js';
 
@@ -279,8 +280,58 @@ describe('DatePicker', () => {
 		t.querySelector('button')!.click();
 		flushSync();
 		const heads = [...t.querySelectorAll('th')].map((h) => h.textContent);
-		expect(heads[0]).toBe('Sun');
+		expect(heads[0]).toBe('S');
+		expect(t.querySelector('th')?.getAttribute('abbr')).toBe('Sunday');
 		expect(t.querySelector('[data-date]')?.getAttribute('data-date')).toBe('2026-09-27');
+	});
+
+	it('picks a time too: a day keeps the panel open, a time closes it', () => {
+		const picked: unknown[] = [];
+		const t = render(DatePicker, { value: '2026-12-29T21:10', time: true, step: 15, locale: 'es-ES', name: 'closes', onchange: (v: unknown) => picked.push(v) });
+		const trigger = t.querySelector('button')!;
+		expect(trigger.textContent).toContain('21:10');
+		trigger.click();
+		flushSync();
+		const times = () => [...t.querySelectorAll<HTMLElement>('[role="option"]')];
+		expect(times()).toHaveLength(97);
+		expect(times().find((o) => o.getAttribute('aria-selected') === 'true')?.textContent).toBe('21:10');
+		t.querySelector<HTMLButtonElement>('[data-date="2027-01-03"]')!.click();
+		flushSync();
+		expect(t.querySelector('[role="dialog"]')?.textContent).toContain('enero 2027');
+		expect(focused()).toBe('2027-01-03');
+		const stop = t.querySelector<HTMLElement>('[role="option"][tabindex="0"]')!;
+		stop.focus();
+		key(stop, 'ArrowDown');
+		expect((document.activeElement as HTMLElement).dataset.time).toBe('21:15');
+		(document.activeElement as HTMLButtonElement).click();
+		flushSync();
+		expect(picked).toEqual(['2027-01-03T21:10', '2027-01-03T21:15']);
+		expect(t.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.activeElement).toBe(trigger);
+		expect(t.querySelector<HTMLInputElement>('input[name="closes"]')?.value).toBe('2027-01-03T21:15');
+	});
+
+	it('offers only the times inside min and max', () => {
+		const picked: unknown[] = [];
+		const t = render(DatePicker, { value: null, time: true, min: '2026-12-29T22:50', max: '2026-12-31T01:00', onchange: (v: unknown) => picked.push(v) });
+		t.querySelector('button')!.click();
+		flushSync();
+		const day = (d: string) => {
+			t.querySelector<HTMLButtonElement>(`[data-date="${d}"]`)!.click();
+			flushSync();
+			return [...t.querySelectorAll('[role="option"]')].map((o) => o.textContent);
+		};
+		expect(day('2026-12-29')).toEqual(['23:00', '23:30']);
+		expect(day('2026-12-31')).toEqual(['00:00', '00:30', '01:00']);
+		expect(picked).toEqual(['2026-12-29T23:00', '2026-12-31T01:00']);
+	});
+
+	it('takes its words from labels', () => {
+		const t = render(DatePicker, { value: today(), clearable: true, labels: { today: 'Hoy', clear: 'Borrar', next: 'Mes siguiente' } });
+		t.querySelector('button')!.click();
+		flushSync();
+		expect(t.querySelector('.o-dp-foot')?.textContent).toMatch(/Hoy\s*Borrar/);
+		expect(t.querySelector('[aria-label="Mes siguiente"]')).not.toBeNull();
 	});
 });
 
